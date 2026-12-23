@@ -23,6 +23,7 @@ document.getElementById('app').innerHTML = `
   <button role="tab" id="tab-leaderboard" aria-controls="panel-leaderboard">Leaderboard</button>
   <button role="tab" id="tab-entries" aria-controls="panel-entries">All entries</button>
   <button role="tab" id="tab-admin" aria-controls="panel-admin" hidden>Admin</button>
+  <a href="users.html">Users</a>
 </div></div>
 <main>
   <section id="panel-picks" role="tabpanel" aria-labelledby="tab-picks" hidden>

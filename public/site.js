@@ -62,7 +62,7 @@ function heroArt(sport) {
   const here = document.body.dataset.event;
   document.getElementById('siteNav').innerHTML = `<div class="wrap"><a class="brand" href="index.html">FriendlyBets</a>
     <div class="pools">${EVENTS.map(e => `<a href="${e.page}"${e.id === here ? ' aria-current="page"' : ''}>${e.name}</a>`).join('')}</div>
-    ${here ? '<a href="?admin">Admin</a>' : ''}</div>`;
+    <a href="${here ? '?admin' : 'users.html'}"${document.body.classList.contains('users') ? ' aria-current="page"' : ''}>Admin</a></div>`;
   const pools = document.querySelector('.pools'), current = pools.querySelector('[aria-current]');
   if (current) pools.scrollLeft = current.offsetLeft - pools.offsetLeft - 20;
   if (here) document.getElementById('art').innerHTML = heroArt(eventOf(here).sport);
