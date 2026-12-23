@@ -2,7 +2,9 @@ import { isAdmin, requireAdmin } from '../lib/admin.js';
 import { query } from '../lib/db.js';
 import { handler, json, readBody, HttpError } from '../lib/http.js';
 import { notify } from '../lib/notify.js';
-import { getPool, poolStatus, saveEntry } from '../lib/pools.js';
+import { getPool, nflWinners, poolStatus, saveEntry } from '../lib/pools.js';
+import { scoreEntry, standings } from '../lib/standings.js';
+import { CONFERENCES, SEEDS } from '../public/nfl-bracket.js';
 
 async function readPool(pool, admin) {
   const rows = await query('SELECT name, email, picks, paid, submitted_at FROM entries WHERE pool_id = $1 ORDER BY id', [pool.id]);
@@ -18,6 +20,11 @@ async function readPool(pool, admin) {
     results: pool.results ?? (golf ? null : {}),
     locked: poolStatus(pool) !== 'open',
     admin,
+    ...(pool.kind === 'nfl' && {
+      status: poolStatus(pool), opensAt: pool.opens_at, locksAt: pool.locks_at,
+      points: rows.map(row => scoreEntry(pool, row.picks)), // same order as entries
+      standings: standings(pool, rows),
+    }),
     ...(golf ? { players: pool.config.players || [] } : { bracket: pool.config.bracket || {} }),
   };
 }
@@ -38,19 +45,31 @@ const adminActions = {
     await query('DELETE FROM entries WHERE pool_id = $1', [pool.id]);
   },
   async setResults(pool, { results }) {
-    const value = objectOr(results, null);
+    let value = objectOr(results, null);
+    if (value && pool.kind === 'nfl') value = nflWinners(value, pool, { complete: false });
     await query('UPDATE pools SET results = $2::jsonb WHERE id = $1', [pool.id, value && JSON.stringify(value)]);
   },
   async setLocked(pool, { locked }) {
-    // Unlocking by hand also clears the automatic closing time, or it would lock again at once.
-    await query('UPDATE pools SET locked = $2, locks_at = CASE WHEN $2 THEN locks_at END WHERE id = $1', [pool.id, locked === true]);
+    // Unlocking after the automatic closing time also clears it, or the pool would lock again at once.
+    await query('UPDATE pools SET locked = $2, locks_at = CASE WHEN $2 OR locks_at > now() THEN locks_at END WHERE id = $1', [pool.id, locked === true]);
+  },
+  async setTimes(pool, { opensAt, locksAt }) {
+    const [opens, locks] = [new Date(opensAt), new Date(locksAt)];
+    if (!(opens < locks && locks < new Date(pool.ends_at))) throw new HttpError(400, 'Picks must open before they close, and close before the event ends.');
+    await query('UPDATE pools SET opens_at = $2, locks_at = $3 WHERE id = $1', [pool.id, opens.toISOString(), locks.toISOString()]);
   },
   async setPlayers(pool, { players }) {
     if (!Array.isArray(players) || players.some(p => typeof p !== 'string')) throw new HttpError(400, 'Player list is not valid.');
     await setConfig(pool, 'players', players);
   },
   async setBracket(pool, { bracket }) {
-    await setConfig(pool, 'bracket', objectOr(bracket, {}));
+    let value = objectOr(bracket, {});
+    if (pool.kind === 'nfl') {
+      const keys = Object.keys(CONFERENCES).flatMap(c => SEEDS.map(s => c + s));
+      value = Object.fromEntries(keys.map(k => [k, String(value[k] ?? '').trim()]).filter(([, team]) => team));
+      if (new Set(Object.values(value)).size !== Object.keys(value).length) throw new HttpError(400, 'A team is entered twice.');
+    }
+    await setConfig(pool, 'bracket', value);
   },
   async setPaid(pool, { name, paid }) {
     const rows = await query('UPDATE entries SET paid = $3 WHERE pool_id = $1 AND lower(name) = lower($2) RETURNING id',
