@@ -4,8 +4,8 @@ Pick'em pools among friends: a home page plus one HTML page per pool, a small AP
 
 ## Layout
 
-- `public/` — everything visitors can load. `index.html` is the home page (open, upcoming and past pools); each pool has its own page. `theme.css` is the look of every page and `site.js` builds the top bar and event pictures. `golf.js` is the whole golf page; each golf pool's HTML file only sets its names, dates, hints and players. `pool-api.js` is shared by the pool pages, and `pool-email.js` draws the "Email players" form on an Admin tab. `users.html` is the one admin page for everyone's details, linked from every Admin tab and the home page. `nfl-bracket.js` holds the NFL bracket rules and is used by both the page and the server.
-- `api/` — Vercel Functions, one per file: `pool.js` (one pool: read, submit, admin actions), `pools.js` (home page summary), `admin.js` (sign-in), `email.js` (admin emails to a pool's players), `users.js` (admin list of everyone, with names and email)
+- `public/` — everything visitors can load. `index.html` is the home page (open, upcoming and past pools); each pool has its own page. `theme.css` is the look of every page and `site.js` builds the top bar and event pictures. `golf.js` is the whole golf page; each golf pool's HTML file only sets its names, dates, hints and players. `pool-api.js` is shared by the pool pages, and `pool-email.js` draws the "Email players" form on an Admin tab. `nfl-bracket.js` holds the NFL bracket rules and is used by both the page and the server.
+- `api/` — Vercel Functions, one per file: `pool.js` (one pool: read, submit, admin actions), `pools.js` (home page summary), `admin.js` (sign-in), `email.js` (admin emails to a pool's players)
 - `lib/` — server code shared by the functions and scripts
 - `db/` — `schema.sql` and `pools.js` (pools created on first deployment)
 - `scripts/` — database setup, Google Sheets backup and import, local dev server
@@ -37,11 +37,11 @@ See `.env.example`. `DATABASE_URL` and `ADMIN_PASSWORD` are required; the Gmail 
 - Email addresses are only sent to a signed-in admin.
 - The site only emails people who entered a pool, one separate message each, so nobody sees another person's address. Tests and `npm run dev` never send real email.
 - An entry can only be changed with the email it was created with. Submissions never change paid status.
-- A person is their email address (`lib/people.js`). The Users page keeps first name, last name and nickname in `people`, and a changed address is written to all of that person's entries. It never changes `entries.name`, because players need the same name and email to change their picks.
 - `backups/` holds participants' emails and must never be committed.
 - Golf and World Cup scoring exists twice: `calcScore()` in `golf.js` and `world-cup.html`, and `lib/standings.js` for the home page. Change both together.
 - Pool status comes from `opens_at`, `locks_at`, `ends_at` and `locked` (`poolStatus` in `lib/pools.js`). Finished pools never accept picks.
 - Escape everything typed by a participant with `esc()` before putting it in HTML.
+- A person is their email address (`lib/people.js`). The Users page keeps first name, last name and nickname in `people`, and a changed address is written to all of that person's entries. It never changes `entries.name`, because players need the same name and email to change their picks.
 
 ## NFL Scoring
 
@@ -71,3 +71,5 @@ Each season: enter the 14 teams and the opening and closing times on the page's 
 ## Admin
 
 Add `?admin` to a pool page and sign in. One sign-in covers every pool for 12 hours. Admins can lock the pool, edit the player roster or bracket, enter results, mark entries paid, and remove entries.
+
+`users.html` (with `api/users.js`) is the one admin page for everyone's names and email, across all pools. It is linked from the Users tab beside Admin and from the home page.
