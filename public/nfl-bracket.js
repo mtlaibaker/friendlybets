@@ -21,22 +21,27 @@ export function matchups(bracket, winners) {
     const team = seed => bracket[c + seed];
     for (const [high, low] of [[2, 7], [3, 6], [4, 5]]) games[`${c}${high}${low}`] = [team(high), team(low)];
     // The NFL re-pairs teams here: the top seed plays the lowest seed left.
-    const left = ['27', '36', '45'].map(g => winners[c + g]);
-    const seeds = left.every(Boolean) ? SEEDS.filter(s => left.includes(team(s))) : [];
-    games[`${c}D1`] = [team(1), team(seeds[2])];
-    games[`${c}D2`] = [team(seeds[0]), team(seeds[1])];
+    // Until all three winners are known, each one is placed as if the better seed wins the other games,
+    // so it shows up at once and may switch games later.
+    const known = ['27', '36', '45'].map(g => winners[c + g]);
+    const seeds = known.map((winner, i) => SEEDS.find(s => winner && team(s) === winner) ?? i + 2).sort();
+    const [high, low, lowest] = seeds.map(s => known.includes(team(s)) ? team(s) : undefined);
+    games[`${c}D1`] = [team(1), lowest];
+    games[`${c}D2`] = [high, low];
     games[`${c}C`] = [winners[`${c}D1`], winners[`${c}D2`]];
   }
   return games;
 }
 
 // Drops winners that are no longer possible, e.g. after an earlier pick changes.
+// A winner whose team has switched to another game in the same round moves with it.
 export function prune(bracket, winners) {
   const kept = {};
   if (winners.tiebreak != null) kept.tiebreak = winners.tiebreak;
-  for (const game of GAMES) { // in round order, so each check sees only kept winners
-    const team = winners[game];
-    if (team && matchups(bracket, kept)[game].includes(team)) kept[game] = team;
+  for (const round of ROUNDS) for (const game of round.games) { // in round order, so each check sees only kept winners
+    const teams = matchups(bracket, kept)[game];
+    const team = [game, ...round.games].map(g => winners[g]).find(t => t && teams.includes(t));
+    if (team) kept[game] = team;
   }
   return kept;
 }

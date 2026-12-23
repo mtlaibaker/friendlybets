@@ -70,7 +70,7 @@
       </ul>
       <ul style="margin-top:18px">
         <li>Pick the winner of all 13 games before the playoffs start.</li>
-        <li>The top seed in each conference skips the first round, then plays the lowest seed left. The bracket works this out from your picks.</li>
+        <li>The top seed in each conference skips the first round, then plays the lowest seed left. The bracket works this out as you pick, so a team can switch divisional games until you finish the wild card round.</li>
         <li>You score when your team wins in a round, even if it beat a different opponent than you expected.</li>
         <li>Ties are broken by the closest guess at the total points in the Super Bowl. If that is tied too, the prize is split.</li>
       </ul>
@@ -117,6 +117,7 @@
         <div class="bracket" id="resultBracket"></div>
         <div class="fields" style="margin-top:16px"><label>Total points in the Super Bowl <input id="resultTiebreak" type="number" min="0" max="200"></label>
         <button class="btn main" id="saveResults">Save results</button></div>
+        <p class="message bad" id="resultMessage" role="alert"></p>
       </div>
       <div class="box"><h2>Entries</h2><div id="adminEntries"></div></div>
       <div id="poolEmail"></div>
@@ -155,6 +156,7 @@ function say(id, text, good) {
   $(id).className = 'message ' + (good ? 'good' : 'bad');
 }
 const wholeNumber = input => /^\d+$/.test(input.value.trim()) ? Number(input.value) : null;
+const validTotal = total => total != null && total <= 200;
 
 // True once a team has lost a game in the real results.
 function isOut(team, actual) {
@@ -280,7 +282,7 @@ $('form').onsubmit = async event => {
   if (!name) return say('submitMessage', 'Enter your name at the top of the page.');
   if (!/^[^\s@]+@[^\s@]+$/.test(email)) return say('submitMessage', 'Enter a valid email address at the top of the page.');
   if (GAMES.some(g => !picks[g])) return say('submitMessage', 'Pick a winner for every game first.');
-  if (tiebreak == null || tiebreak > 200) return say('submitMessage', 'Enter your guess for the total Super Bowl points, from 0 to 200.');
+  if (!validTotal(tiebreak)) return say('submitMessage', 'Enter your guess for the total Super Bowl points, from 0 to 200.');
   $('submit').disabled = true;
   try {
     const res = await poolApi(POOL, 'saveEntry', { entry: { name, email, picks: { ...picks, tiebreak } } });
@@ -294,25 +296,36 @@ $('form').onsubmit = async event => {
 
 // ── Admin ──
 function drawAdmin() {
+  drawTimes();
+  drawTeams();
+  results = { ...pool.results };
+  $('resultTiebreak').value = results.tiebreak ?? '';
+  drawResults();
+  drawEntries();
+}
+function drawTimes() {
   const local = iso => { if (!iso) return ''; const d = new Date(iso); return new Date(d - d.getTimezoneOffset() * 60000).toISOString().slice(0, 16); };
   $('opens').value = local(pool.opensAt);
   $('locks').value = local(pool.locksAt);
   $('lock').textContent = pool.status === 'locked' ? 'Reopen picks' : 'Close picks now';
   $('lock').disabled = !['open', 'locked'].includes(pool.status);
+}
+function drawTeams() {
   $('seeds').replaceChildren(...Object.entries(CONFERENCES).map(([c, name]) => el('div', {}, el('h3', { textContent: name }),
     ...SEEDS.map(seed => {
       const current = pool.bracket[c + seed] || '';
       return el('label', {}, String(seed), el('select', { id: 'team' + c + seed }, el('option', { value: '', textContent: 'Choose a team' }),
         ...TEAMS[c].map(t => el('option', { value: t, textContent: t, selected: t === current }))));
     }))));
-  results = { ...pool.results };
-  $('resultTiebreak').value = results.tiebreak ?? '';
-  drawResults();
+}
+function drawEntries() {
   $('adminEntries').replaceChildren(...(pool.entries.length ? pool.entries.map(entry => {
-    const box = el('input', { type: 'checkbox', checked: entry.paid, onchange: () => admin('setPaid', { name: entry.name, paid: box.checked }, 'Payment saved.') });
+    const box = el('input', { type: 'checkbox', checked: entry.paid, onchange: async () => {
+      if (!await admin('setPaid', { name: entry.name, paid: box.checked }, 'Payment saved.', drawEntries)) box.checked = entry.paid;
+    } });
     return el('div', { className: 'entry' }, el('div', {}, el('b', { textContent: entry.name }), ' ', el('span', { className: 'muted', textContent: entry.email })),
       el('label', {}, box, 'Paid'),
-      el('button', { className: 'btn danger', textContent: 'Remove', onclick: () => confirm(`Remove ${entry.name}'s entry?`) && admin('deleteEntry', { name: entry.name }, 'Entry removed.') }));
+      el('button', { className: 'btn danger', textContent: 'Remove', onclick: () => confirm(`Remove ${entry.name}'s entry?`) && admin('deleteEntry', { name: entry.name }, 'Entry removed.', drawEntries) }));
   }) : [el('p', { className: 'muted', textContent: 'No entries yet.' })]));
 }
 function drawResults() {
@@ -323,29 +336,42 @@ function drawResults() {
     drawResults();
   } });
 }
-async function admin(action, data, done) {
+// Redraws only the part that was saved, so changes not saved yet elsewhere on the tab are kept.
+// Resolves to true when it worked. If not, everything typed stays as it was.
+async function admin(action, data, done, redraw) {
   $('adminMessage').textContent = '';
-  try { await poolApi(POOL, action, data); } catch { return drawAdmin(); } // poolApi has shown the error
+  try { await poolApi(POOL, action, data); } catch { return false; } // poolApi has shown the error
   await load();
-  drawAdmin();
+  redraw();
   $('adminMessage').textContent = done;
+  return true;
 }
 $('saveTimes').onclick = () => {
   if (!$('opens').value || !$('locks').value) return alert('Enter both times.');
-  admin('setTimes', { opensAt: new Date($('opens').value).toISOString(), locksAt: new Date($('locks').value).toISOString() }, 'Times saved.');
+  admin('setTimes', { opensAt: new Date($('opens').value).toISOString(), locksAt: new Date($('locks').value).toISOString() }, 'Times saved.', drawTimes);
 };
-$('lock').onclick = () => admin('setLocked', { locked: pool.status !== 'locked' }, 'Saved.');
+$('lock').onclick = () => admin('setLocked', { locked: pool.status !== 'locked' }, 'Saved.', drawTimes);
 $('saveTeams').onclick = () => {
   const bracket = {};
   for (const c of Object.keys(CONFERENCES)) for (const seed of SEEDS) bracket[c + seed] = $('team' + c + seed).value;
   const changed = Object.keys(bracket).some(k => bracket[k] !== (pool.bracket[k] || ''));
   if (changed && pool.entries.length && !confirm('People have already made picks. Changing teams can break their brackets. Save anyway?')) return;
-  admin('setBracket', { bracket }, 'Teams saved.');
+  admin('setBracket', { bracket }, 'Teams saved.', () => {
+    drawTeams();
+    results = prune(pool.bracket, results);
+    drawResults();
+  });
 };
 $('saveResults').onclick = () => {
-  const tiebreak = wholeNumber($('resultTiebreak'));
+  const total = $('resultTiebreak'), tiebreak = wholeNumber(total);
+  const blank = !total.value && !total.validity.badInput; // badInput: typed text that is not a number
+  if (!blank && !validTotal(tiebreak)) {
+    $('resultMessage').textContent = 'Not saved yet. The Super Bowl total must be a whole number from 0 to 200, or blank until the game is over.';
+    return total.focus();
+  }
+  $('resultMessage').textContent = '';
   const { tiebreak: _, ...winners } = results;
-  admin('setResults', { results: tiebreak == null ? winners : { ...winners, tiebreak } }, 'Results saved.');
+  admin('setResults', { results: blank ? winners : { ...winners, tiebreak } }, 'Results saved.', () => {});
 };
 $('signIn').onsubmit = async event => {
   event.preventDefault();
