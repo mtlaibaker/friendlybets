@@ -9,20 +9,20 @@
 <style>
 .bracket { display:flex; }
 .bk-round { flex:none; width:172px; }
-.bk-round-hdr { height:30px; text-align:center; font-weight:800; font-stretch:115%; font-size:0.88rem; white-space:nowrap; }
+.bk-round-hdr { height:30px; text-align:center; font-weight:500; font-stretch:104%; font-size:0.88rem; white-space:nowrap; }
 .bk-match-wrap { display:flex; align-items:center; padding:3px 0; position:relative; }
-.bk-match { width:100%; border:1.5px solid #b4b6c6; border-radius:6px; overflow:hidden; background:var(--paper); }
+.bk-match { width:100%; border:1.5px solid var(--edge); border-radius:6px; overflow:hidden; background:var(--paper); }
 .bk-match-info { font-size:0.7rem; color:var(--muted); text-align:center; padding:1px 4px; background:var(--soft); }
 .bk-lock-badge { position:absolute; top:4px; right:7px; font-size:0.65rem; z-index:2; }
-.bk-team { display:block; width:100%; min-height:34px; padding:6px 10px; border:0; border-top:1px solid var(--line); background:transparent; text-align:left; font-size:0.85rem; font-weight:600; line-height:1.2; cursor:pointer; }
+.bk-team { display:block; width:100%; min-height:34px; padding:6px 10px; border:0; border-top:1px solid var(--line); background:transparent; text-align:left; font-size:0.85rem; font-weight:500; line-height:1.2; cursor:pointer; }
 .bk-team:hover:not(:disabled) { background:var(--brand-tint); }
 .bk-team:focus-visible { outline-offset:-3px; }
 .bk-team:disabled { cursor:default; color:inherit; }
-.bk-team.selected, .bk-team.selected:hover { background:var(--brand) !important; color:#fff; }
+.bk-team.selected, .bk-team.selected:hover { background:var(--picked) !important; box-shadow:inset 4px 0 var(--brand); }
 .bk-team.tbd { color:var(--muted); font-weight:400; }
 .correct { background:var(--good-tint) !important; color:var(--good) !important; }
 .wrong { background:var(--bad-tint) !important; color:var(--bad) !important; text-decoration:line-through; }
-.bk-conn { flex:none; width:18px; padding-top:30px; --wire:2px solid #b4b6c6; }
+.bk-conn { flex:none; width:18px; padding-top:30px; --wire:2px solid var(--edge); }
 .bk-conn div { display:flex; flex-direction:column; justify-content:center; }
 .bk-conn div::before { content:''; height:50%; border:var(--wire); border-left:0; border-radius:0 5px 5px 0; }
 .bk-conn.flip div::before { border:var(--wire); border-right:0; border-radius:5px 0 0 5px; }
@@ -31,23 +31,23 @@
 .view-cols { display:flex; gap:14px; }
 #picksModal h3 { margin:28px 0 8px; }
 .view-col { display:flex; flex-direction:column; gap:6px; min-width:150px; flex:1; }
-.view-col-hdr { font-size:0.8rem; font-weight:700; color:var(--muted); }
+.view-col-hdr { font-size:0.8rem; font-weight:500; color:var(--muted); }
 .view-match { border:1px solid var(--line); border-radius:5px; overflow:hidden; position:relative; }
-.view-team { padding:4px 28px 4px 8px; font-size:0.8rem; font-weight:600; white-space:nowrap; }
+.view-team { padding:4px 28px 4px 8px; font-size:0.8rem; font-weight:500; white-space:nowrap; }
 .view-team + .view-team { border-top:1px solid var(--line); }
 .view-team.tbd { color:var(--muted); font-weight:400; }
 .view-team.picked { background:var(--brand-tint); }
-.view-pts { position:absolute; top:4px; right:6px; font-size:0.75rem; font-weight:800; color:var(--good); }
+.view-pts { position:absolute; top:4px; right:6px; font-size:0.75rem; font-weight:500; color:var(--good); }
 .view-pts.zero, .tt-zero, .tt-no-pick { color:var(--muted); }
 
-.tt-rnd-hdr td { background:var(--soft); font-weight:700; }
-.tt-correct { color:var(--good); font-weight:700; }
+.tt-rnd-hdr td { background:var(--soft); font-weight:500; }
+.tt-correct { color:var(--good); font-weight:500; }
 .tt-correct::before { content:'✓ '; }
 .tt-wrong { color:var(--bad); }
 .tt-wrong::before { content:'✗ '; }
-.tt-pts { color:var(--good); font-weight:800; }
+.tt-pts { color:var(--good); font-weight:500; }
 
-.result-date-hdr { font-weight:700; color:var(--muted); margin:14px 0 6px; }
+.result-date-hdr { font-weight:500; color:var(--muted); margin:14px 0 6px; }
 #bracketAdminGrid label span { font-weight:400; color:var(--muted); }
 .paid-row { display:flex; flex-wrap:wrap; align-items:center; gap:8px 16px; padding:10px 0; border-bottom:1px solid var(--line); }
 .paid-row > :not(label):not(button) { flex:1 1 180px; overflow-wrap:anywhere; }

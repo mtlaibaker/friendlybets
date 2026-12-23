@@ -6,13 +6,13 @@ document.getElementById('app').innerHTML = `
 .combo-dropdown.open { display:block; }
 .combo-option { padding:10px 12px; cursor:pointer; }
 .combo-option:hover, .combo-option.kbfocus { background:var(--brand-tint); }
-.combo-option.add-new { color:var(--brand); font-weight:700; border-top:1px solid var(--line); }
+.combo-option.add-new { color:var(--brand); font-weight:500; border-top:1px solid var(--line); }
 .tied { display:flex; gap:6px; align-items:flex-end; }
 .tied > div { flex:1; }
-.add-tie { background:none; border:0; padding:6px 0; color:var(--brand); font-weight:600; cursor:pointer; }
+.add-tie { background:none; border:0; padding:6px 0; color:var(--brand); font-weight:500; cursor:pointer; }
 .chips { display:flex; flex-wrap:wrap; gap:6px; max-height:190px; overflow-y:auto; margin-bottom:16px; }
 .chips span { background:var(--soft); border-radius:4px; padding:4px 4px 4px 10px; }
-.chips button { background:none; border:0; padding:0 7px; color:var(--bad); font-weight:700; cursor:pointer; }
+.chips button { background:none; border:0; padding:0 7px; color:var(--bad); font-weight:500; cursor:pointer; }
 #entriesTable { font-size:0.88rem; }
 #panel-entries .wrong { color:var(--muted); }
 #entriesTable th, #entriesTable td { padding:9px 8px; min-width:74px; }

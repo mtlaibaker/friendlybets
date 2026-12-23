@@ -23,7 +23,7 @@ The Vercel build runs `npm run build`, which creates missing tables and pools an
 
 ## Look
 
-One theme for the whole site, in `public/theme.css`: cobalt blue, near-black and white, set in Archivo. Use its variables and classes (`box`, `fields`, `btn`, `row`, `figures`, `notice`) instead of new colours or inline styles. Keep only layout that a single page needs, such as a bracket, in that page.
+One theme for the whole site, in `public/theme.css`: soft blue, slate text and white, with pastel event accents, set in Archivo. Nothing is heavier than weight 500 except the site name. Use its variables and classes (`box`, `fields`, `btn`, `row`, `figures`, `notice`) instead of new colours or inline styles. Keep only layout that a single page needs, such as a bracket, in that page.
 
 An event changes two things: its `--accent` colour in `theme.css` and its picture (golf, soccer or football) in `site.js`. To add an event, add one line to each, using the start of its pool slug as the id, and put that id in the page's `<body data-event>`.
 
