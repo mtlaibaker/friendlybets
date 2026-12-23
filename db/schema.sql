@@ -13,8 +13,12 @@ CREATE TABLE IF NOT EXISTS pools (
   entry_fee   integer NOT NULL DEFAULT 10,
   rules       jsonb NOT NULL,                     -- how prizes are split, see lib/standings.js
   config      jsonb NOT NULL DEFAULT '{}',        -- golf: {players}; bracket and nfl: {bracket}
-  results     jsonb
+  results     jsonb,
+  practice    boolean NOT NULL DEFAULT false      -- true: for trying things out, so it is left out of everything but its own page
 );
+
+-- Databases created before the practice pool existed
+ALTER TABLE pools ADD COLUMN IF NOT EXISTS practice boolean NOT NULL DEFAULT false;
 
 -- Databases created before the NFL page existed
 ALTER TABLE pools DROP CONSTRAINT IF EXISTS pools_kind_check;

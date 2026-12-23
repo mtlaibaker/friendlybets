@@ -4,10 +4,10 @@ import { senderAddress, sendEach } from '../lib/email.js';
 import { handler, json, readBody, HttpError } from '../lib/http.js';
 import { emailKey, savedName, usableEmail } from '../lib/people.js';
 
-// Everyone who entered each pool, once per email address, under their saved name or else the names they typed.
+// Everyone who entered each pool (practice pools aside), once per email address, under their saved name or else the names they typed.
 async function groups() {
-  const pools = await query('SELECT id, slug, name FROM pools ORDER BY ends_at DESC, id DESC');
-  const entries = await query('SELECT pool_id, name, email FROM entries ORDER BY id DESC');
+  const pools = await query('SELECT id, slug, name FROM pools WHERE NOT practice ORDER BY ends_at DESC, id DESC');
+  const entries = await query('SELECT e.pool_id, e.name, e.email FROM entries e JOIN pools p ON p.id = e.pool_id WHERE NOT p.practice ORDER BY e.id DESC');
   const saved = new Map((await query('SELECT * FROM people')).map(p => [p.email, savedName(p)]));
   const group = rows => {
     const people = new Map();
