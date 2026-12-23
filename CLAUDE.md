@@ -50,6 +50,8 @@ One bracket per person, picked before the first game. Correct winners earn 1, 2,
 
 Each season: enter the 14 teams and the opening and closing times on the page's Admin tab.
 
+`nfl-playoffs.html?practice` is a separate pool, `nfl-practice`, with placeholder teams, for trying the page out (`?practice&admin` for its Admin tab). Pools with `practice` set are left out of the home page, the Users page and the email form. Any new query across all pools must leave them out too.
+
 ## Golf Scoring
 
 | Pick | Points |

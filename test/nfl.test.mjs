@@ -5,7 +5,10 @@ import { query, useQuery } from '../lib/db.js';
 import { setupDatabase } from '../lib/setup.js';
 import { matchups, prune, score, GAMES, MAX_POINTS } from '../public/nfl-bracket.js';
 import poolRoute from '../api/pool.js';
+import poolsRoute from '../api/pools.js';
 import adminRoute from '../api/admin.js';
+import emailRoute from '../api/email.js';
+import usersRoute from '../api/users.js';
 
 const bracket = Object.fromEntries(['A', 'N'].flatMap(c => [1, 2, 3, 4, 5, 6, 7].map(s => [c + s, `${c} seed ${s}`])));
 const chalk = {
@@ -99,4 +102,38 @@ test('a full NFL pool, from setup to prizes', async () => {
   assert.deepEqual(body.points, [30, 30, 22, 30]);
   assert.ok(!JSON.stringify(body).includes('example.com'));
   assert.equal(GAMES.length, 13);
+});
+
+test('the practice pool takes picks but stays out of everything else', async () => {
+  await query(`UPDATE pools SET ends_at = now() + interval '9 days' WHERE slug = 'nfl-practice'`);
+  const path = '/api/pool?pool=nfl-practice';
+  const real = (await query(`SELECT count(*)::int AS n FROM entries`))[0].n;
+  const { body: pool } = await call(poolRoute, path);
+  assert.deepEqual([pool.status, Object.keys(pool.bracket).length], ['open', 14]);
+  const picks = {};
+  for (const game of GAMES) picks[game] = matchups(pool.bracket, picks)[game][0];
+  const entry = { name: 'Tester', email: 'tester@example.com', picks: { ...picks, tiebreak: 44 } };
+  assert.deepEqual((await call(poolRoute, path, { action: 'saveEntry', entry })).body, { ok: true, updated: false });
+  assert.deepEqual((await call(poolRoute, path)).body.entries.map(e => e.name), ['Tester']);
+
+  assert.equal((await query(`SELECT count(*)::int AS n FROM entries e JOIN pools p ON p.id = e.pool_id WHERE NOT p.practice`))[0].n, real);
+  for (const [route, where] of [[poolsRoute, '/api/pools'], [emailRoute, '/api/email'], [usersRoute, '/api/users']]) {
+    const { status, body } = await call(route, where, undefined, cookie);
+    assert.equal(status, 200);
+    assert.ok(!/practice|tester/i.test(JSON.stringify(body)), where);
+  }
+  const listed = { subject: 'Hi', message: 'Hi', to: ['tester@example.com'] };
+  assert.equal((await call(emailRoute, '/api/email', { ...listed, pool: 'nfl-practice' }, cookie)).status, 404);
+  assert.equal((await call(emailRoute, '/api/email', { ...listed, pool: 'all' }, cookie)).status, 409);
+});
+
+test('a preview deployment does not add the practice pool', async () => {
+  await query(`DELETE FROM entries WHERE pool_id = (SELECT id FROM pools WHERE slug = 'nfl-practice')`);
+  await query(`DELETE FROM pools WHERE slug = 'nfl-practice'`);
+  process.env.VERCEL_ENV = 'preview';
+  await setupDatabase();
+  delete process.env.VERCEL_ENV;
+  assert.equal((await call(poolRoute, '/api/pool?pool=nfl-practice')).status, 404);
+  await setupDatabase();
+  assert.equal((await call(poolRoute, '/api/pool?pool=nfl-practice')).status, 200);
 });

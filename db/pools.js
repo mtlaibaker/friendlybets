@@ -19,4 +19,12 @@ export const POOLS = [
     event_dates: 'January 16 – February 14, 2027', opens_at: '2027-01-11T14:00:00Z', locks_at: '2027-01-16T18:00:00Z',
     ends_at: '2027-02-15T05:00:00Z', locked: false,
     rules: { split: [0.8, 0.2], round: 'round', splitTies: true, paidOnly: true } },
+  // Opened with nfl-playoffs.html?practice. The teams are placeholders, and it ends when the real picks open.
+  { slug: 'nfl-practice', name: 'NFL practice', kind: 'nfl', page: null, practice: true,
+    event_dates: 'Until January 11, 2027', ends_at: '2027-01-11T14:00:00Z', locked: false,
+    rules: { split: [0.8, 0.2], round: 'round', splitTies: true, paidOnly: true },
+    config: { bracket: {
+      A1: 'Buffalo Bills', A2: 'Denver Broncos', A3: 'Baltimore Ravens', A4: 'Houston Texans', A5: 'Kansas City Chiefs', A6: 'Los Angeles Chargers', A7: 'Pittsburgh Steelers',
+      N1: 'Philadelphia Eagles', N2: 'Detroit Lions', N3: 'Los Angeles Rams', N4: 'Tampa Bay Buccaneers', N5: 'Seattle Seahawks', N6: 'Green Bay Packers', N7: 'San Francisco 49ers',
+    } } },
 ];
