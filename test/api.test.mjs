@@ -190,11 +190,11 @@ test('all winners adds up cash and wins across pools, matching people by name or
 
   const { body } = await call(poolsRoute, '/api/pools');
   assert.deepEqual(body.allWinners, [
-    { name: 'Ann Lee', rank: 1, cash: 64, wins: 2, placed: 1 },
-    { name: 'Bob', rank: 2, cash: 44, wins: 1, placed: 2 },
-    { name: 'Cat', rank: 3, cash: 4, wins: 0, placed: 1 },
-    { name: 'Dan', rank: 3, cash: 4, wins: 0, placed: 1 },
-    { name: 'Eve', rank: 3, cash: 4, wins: 0, placed: 1 },
+    { name: 'Ann Lee', rank: 1, cash: 64, wins: 2 },
+    { name: 'Bob', rank: 2, cash: 44, wins: 1 },
+    { name: 'Cat', rank: 3, cash: 4, wins: 0 },
+    { name: 'Dan', rank: 3, cash: 4, wins: 0 },
+    { name: 'Eve', rank: 3, cash: 4, wins: 0 },
   ]);
   assert.ok(!JSON.stringify(body).includes('example.com'));
 });
@@ -205,7 +205,7 @@ test('all winners puts more wins first when the cash is equal, and ignores pools
   const rows = allWinners([
     { pool: pool([0.5, 0.5], 10), entries: [entry('Ann', 'Jets'), entry('Bob', 'Bills')] },
   ]);
-  assert.deepEqual(rows.map(r => [r.name, r.rank, r.cash, r.wins, r.placed]), [['Bob', 1, 10, 1, 0], ['Ann', 2, 10, 0, 1]]);
+  assert.deepEqual(rows.map(r => [r.name, r.rank, r.cash, r.wins]), [['Bob', 1, 10, 1], ['Ann', 2, 10, 0]]);
 
   await query(`UPDATE pools SET results = '{"1":"Bills"}' WHERE slug = 'test-bracket'`);
   await query(`INSERT INTO entries (pool_id, name, picks, paid) SELECT id, 'Ann', '{"1":"Bills"}', true FROM pools WHERE slug = 'test-bracket'`);

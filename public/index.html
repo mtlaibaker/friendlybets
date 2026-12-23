@@ -7,27 +7,35 @@
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,400..900&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="theme.css">
 <style>
-section { margin-bottom:56px; }
-section h2 { font-size:clamp(1.7rem,4vw,2.4rem); margin-bottom:18px; }
-.pool { display:grid; grid-template-columns:72px minmax(0,1.1fr) minmax(0,1.2fr) auto; gap:8px 24px; align-items:center; padding:20px 0; border-top:1px solid var(--line); color:inherit; text-decoration:none; }
-.pool:last-child { border-bottom:1px solid var(--line); }
-.pool svg { display:block; width:72px; }
-.pool h3 { font-size:1.2rem; }
-.pool .big { font-size:1.75rem; overflow-wrap:anywhere; }
-.pool .go { font-weight:500; color:var(--brand); }
-.pool:hover .go { text-decoration:underline; }
+.home { background:var(--soft); }
+main { padding-top:24px; }
+section { display:flex; flex-direction:column; margin-bottom:24px; padding:22px 24px 10px; border-radius:12px; background:var(--paper); }
+section h2 { font-size:1.35rem; margin-bottom:10px; }
+.pool { position:relative; flex:1; max-height:116px; display:grid; grid-template-columns:52px minmax(0,1fr) minmax(0,1.25fr) 20px; gap:2px 18px; align-items:center; margin:0 -12px; padding:14px 12px; border-radius:8px; color:inherit; text-decoration:none; }
+a.pool:hover { background:var(--brand-tint); }
+.pool + .pool::before { content:''; position:absolute; top:0; left:12px; right:12px; border-top:1px solid var(--line); }
+.pool svg { display:block; width:100%; }
+.pool h3 { font-size:1rem; letter-spacing:0; }
+.pool .muted { font-size:0.92rem; }
+.pool .big { font-size:1.3rem; margin-bottom:3px; overflow-wrap:anywhere; }
+.pool .arrow { fill:none; stroke:var(--art-line); stroke-width:2; stroke-linecap:round; stroke-linejoin:round; }
+.pool:hover .arrow { stroke:var(--brand); }
+.totals { font-size:1rem; }
+.totals th, .totals td { padding-left:0; padding-right:0; }
+.totals tr > :first-child { width:2em; color:var(--muted); }
+.totals tr > :nth-child(n+3) { width:4.2em; text-align:right; font-variant-numeric:tabular-nums; }
+.totals td:last-child { font-weight:500; }
+.totals .name { overflow-wrap:anywhere; }
+.totals tr:last-child td { border-bottom:0; }
 .home .hero .text { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px 32px; }
-.history .row:last-child { border-bottom:1px solid var(--line); }
-@media (min-width:1180px) {
-  .history { display:grid; grid-template-columns:minmax(0,2.1fr) minmax(0,1fr); gap:44px; }
-  .history .pool { grid-template-columns:72px 228px minmax(0,1fr) auto; column-gap:20px; }
-}
+@media (min-width:1000px) { .history { display:grid; grid-template-columns:minmax(0,1.8fr) minmax(0,1fr); gap:24px; } }
 @media (min-width:761px) { .home .hero .text { padding:28px 0; } }
 @media (max-width:760px) {
-  .pool { grid-template-columns:56px minmax(0,1fr); gap:4px 16px; }
-  .pool svg { width:56px; }
-  .pool > :nth-child(n+3) { grid-column:2; }
-  .pool .big { font-size:1.5rem; margin-top:6px; }
+  main { padding:12px 12px 48px; }
+  section { margin-bottom:12px; padding:18px 16px 8px; }
+  .pool { max-height:none; grid-template-columns:44px minmax(0,1fr) 20px; gap:4px 14px; }
+  .pool > :nth-child(3) { grid-area:2 / 2; }
+  .pool .arrow { grid-area:1 / 3 / 3; }
 }
 </style>
 </head>
@@ -50,6 +58,7 @@ function when(iso) {
   return new Date(iso).toLocaleString('en-US', { weekday:'long', month:'long', day:'numeric', hour:'numeric', minute:'2-digit', timeZoneName:'short' });
 }
 function plural(n) { return n === 1 ? '1 entry' : n + ' entries'; }
+const ARROW = '<svg class="arrow" viewBox="0 0 20 20" aria-hidden="true"><path d="M7 4l6 6-6 6"/></svg>';
 const LABELS = { open: 'Make your picks', upcoming: 'How it works' };
 const label = pool => LABELS[pool.status] || 'See leaderboard';
 
@@ -84,13 +93,16 @@ function line(pool) {
   name.append(el('h3', '', pool.name), el('p', 'muted', pool.dates));
   if (pool.status === 'finished' && pool.winners.length) {
     result.append(el('p', 'big', new Intl.ListFormat('en').format(pool.winners.map(w => w.name))),
-      el('p', 'muted', `${pool.winners.length > 1 ? 'Tied on' : 'Won with'} ${pool.winners[0].points} points · ${plural(pool.entries)} · $${pool.pot}\u00a0pool`));
+      el('p', 'muted', `${pool.winners.length > 1 ? 'Tied on ' : ''}${pool.winners[0].points} points · ${plural(pool.entries)} · $${pool.pot}\u00a0pool`));
   } else {
     if (pool.status !== 'finished') result.append(el('p', '', timing(pool)));
     result.append(el('p', 'muted', `${plural(pool.entries)} · $${pool.pot}\u00a0pool`));
   }
   row.append(name, result);
-  if (pool.page) row.append(el('span', 'go', label(pool)));
+  if (pool.page) {
+    row.title = label(pool);
+    row.insertAdjacentHTML('beforeend', ARROW);
+  }
   return row;
 }
 
@@ -101,15 +113,16 @@ function section(title, rows) {
   return [s];
 }
 
-const count = n => n === 1 ? '1 pool' : n + ' pools';
-
-// One person's total over every finished pool.
-function person({ name, rank, cash, wins, placed }) {
-  const row = el('div', 'row'), who = el('div', 'who');
-  const record = [wins && `won ${count(wins)}`, placed && `placed in ${count(placed)}`].filter(Boolean).join(', ');
-  who.append(el('b', '', name), el('span', '', record[0].toUpperCase() + record.slice(1)));
-  row.append(el('span', 'rank', rank), who, el('span', 'points', '$' + cash));
-  return row;
+// Each person's total over every finished pool.
+function totals(winners) {
+  const table = el('table', 'totals'), head = el('tr');
+  head.append(...['', 'Name', 'Wins', 'Cash'].map(text => el('th', '', text)));
+  table.append(head, ...winners.map(({ name, rank, cash, wins }) => {
+    const row = el('tr');
+    row.append(el('td', '', rank), el('td', 'name', name), el('td', '', wins || '–'), el('td', '', '$' + cash));
+    return row;
+  }));
+  return table;
 }
 
 async function load() {
@@ -125,7 +138,7 @@ async function load() {
     else document.getElementById('art').innerHTML = heroArt('golf');
     const rest = list => list.filter(p => p !== top);
     const history = el('div', 'history');
-    history.append(...section('Past winners', finished.map(line)), ...section('All winners', allWinners.map(person)));
+    history.append(...section('Past winners', finished.map(line)), ...section('All winners', allWinners.length ? [totals(allWinners)] : []));
     main.replaceChildren(
       ...section('Open for picks', rest(open).map(line)),
       ...section('Under way', rest(locked).map(line)),
