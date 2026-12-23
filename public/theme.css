@@ -40,16 +40,14 @@ main { padding-top:36px; padding-bottom:80px; }
 
 /* Page header with the event picture */
 .hero { background:var(--hero); color:var(--hero-ink); overflow:hidden; }
-.hero .wrap { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,460px); gap:24px; min-height:330px; }
-.hero .text { padding:44px 0; align-self:center; position:relative; z-index:1; }
-.hero h1 { font-size:clamp(2.2rem,5.4vw,3.9rem); line-height:1; text-wrap:balance; }
-.hero p { margin-top:14px; font-size:1.08rem; }
-.hero .status { font-weight:500; font-size:1.25rem; }
+.hero .wrap { display:flex; align-items:center; gap:12px 32px; }
+.hero .text { flex:1; padding:16px 0; }
+.hero h1 { font-size:clamp(1.6rem,3vw,2.1rem); text-wrap:balance; }
+.hero p { margin-top:5px; line-height:1.4; }
+.hero .status { font-weight:500; font-size:1.1rem; }
 .hero .status:empty { display:none; }
-.hero .btn { margin-top:24px; }
-.art { align-self:end; line-height:0; }
+.art { flex:none; width:176px; align-self:flex-end; line-height:0; }
 .art svg { width:100%; height:auto; overflow:visible; }
-.home .hero .wrap { min-height:420px; }
 
 .tabs { background:var(--paper); border-bottom:1px solid var(--line); }
 .tabs .wrap { display:flex; gap:28px; overflow-x:auto; }
@@ -96,8 +94,6 @@ input[type=checkbox] { display:inline-block; width:20px; height:20px; min-height
 .btn.danger { border-color:var(--bad); color:var(--bad); }
 .btn.danger:hover:not(:disabled) { background:var(--bad-tint); }
 .btn:disabled { opacity:0.5; cursor:default; }
-.hero .btn { background:var(--brand); color:#fff; padding:12px 24px; }
-.hero .btn:hover { background:var(--brand-dark); }
 .actions { display:flex; flex-wrap:wrap; gap:12px; margin-top:24px; }
 
 textarea { resize:vertical; }
@@ -148,9 +144,8 @@ dialog .top { display:flex; align-items:flex-start; justify-content:space-betwee
 @media (max-width:760px) {
   main { padding-top:28px; }
   .site-nav .wrap { gap:18px; }
-  .hero .wrap, .home .hero .wrap { display:block; min-height:0; }
-  .hero .text { padding:34px 0 0; }
-  .art { width:min(330px,84%); margin:10px 0 0 auto; }
+  .hero .wrap { gap:12px; }
+  .art { width:104px; }
   .row { gap:10px; padding-left:10px; padding-right:10px; }
   .figures { gap:14px 28px; }
   .figures dd { font-size:1.6rem; }
