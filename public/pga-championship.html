@@ -3,26 +3,26 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Masters Pick'em 2026</title>
+<title>PGA Championship Pick'em 2026</title>
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=Source+Sans+3:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
 :root {
-  --green: #1a4731;
-  --green-mid: #245c3e;
-  --green-light: #3a7d55;
+  --green: #00205b;
+  --green-mid: #002d7f;
+  --green-light: #0042b5;
   --gold: #c9a84c;
   --gold-light: #e8c96e;
   --gold-pale: #fdf6e3;
-  --off-white: #f8f5ee;
+  --off-white: #f5f6fa;
   --white: #ffffff;
-  --text: #1a2a1e;
-  --text-mid: #3d5a45;
-  --text-light: #7a9a82;
-  --border: #d4c99a;
-  --row-alt: #f4f1e8;
+  --text: #0a0e1a;
+  --text-mid: #2a3a5a;
+  --text-light: #6a80a0;
+  --border: #c8d0e0;
+  --row-alt: #f0f2f8;
   --correct: #2d7a4f;
   --wrong: #b94040;
-  --shadow: 0 4px 32px rgba(26,71,49,0.13);
+  --shadow: 0 4px 32px rgba(0,32,91,0.13);
 }
 * { box-sizing: border-box; margin: 0; padding: 0; }
 body { font-family: 'Source Sans 3', sans-serif; background: var(--off-white); color: var(--text); min-height: 100vh; font-size: 16px; }
@@ -63,12 +63,12 @@ body { font-family: 'Source Sans 3', sans-serif; background: var(--off-white); c
 .combo-input { width:100%; font-family:'Source Sans 3',sans-serif; font-size:1rem; padding:10px 32px 10px 13px; border:1.5px solid var(--border); border-radius:7px; background:var(--off-white); color:var(--text); outline:none; cursor:text; transition:border-color 0.15s, background 0.15s; }
 .combo-input:focus { border-color:var(--green-light); background:white; }
 .combo-arrow { position:absolute; right:10px; top:50%; transform:translateY(-50%); pointer-events:none; color:var(--text-light); font-size:0.85rem; }
-.combo-dropdown { display:none; position:absolute; z-index:500; top:calc(100% + 3px); left:0; right:0; background:white; border:1.5px solid var(--green-light); border-radius:8px; box-shadow:0 8px 28px rgba(26,71,49,0.18); max-height:220px; overflow-y:auto; }
+.combo-dropdown { display:none; position:absolute; z-index:500; top:calc(100% + 3px); left:0; right:0; background:white; border:1.5px solid var(--green-light); border-radius:8px; box-shadow:0 8px 28px rgba(0,32,91,0.18); max-height:220px; overflow-y:auto; }
 .combo-dropdown.open { display:block; }
 .combo-option { padding:9px 14px; font-size:1rem; cursor:pointer; color:var(--text); transition:background 0.1s; }
 .combo-option:hover, .combo-option.kbfocus { background:var(--gold-pale); }
 .combo-option.add-new { color:var(--green-mid); font-weight:600; border-top:1px solid #eee; }
-.combo-option.add-new:hover { background:#e8f5ee; }
+.combo-option.add-new:hover { background:#eef2fa; }
 
 .form-section { margin-bottom:28px; }
 .form-section-title { font-family:'Playfair Display',serif; font-size:1.1rem; font-weight:700; color:var(--green); border-bottom:1.5px solid var(--border); padding-bottom:8px; margin-bottom:16px; }
@@ -82,7 +82,7 @@ input[type=number].num-input:focus { border-color:var(--green-light); background
 
 .btn { font-family:'Source Sans 3',sans-serif; font-weight:600; border:none; border-radius:8px; cursor:pointer; transition:transform 0.1s, box-shadow 0.1s; letter-spacing:0.03em; }
 .btn:active { transform:scale(0.97); }
-.btn-primary { background:linear-gradient(135deg, var(--green), var(--green-light)); color:white; padding:12px 26px; font-size:1rem; box-shadow:0 2px 12px rgba(26,71,49,0.25); }
+.btn-primary { background:linear-gradient(135deg, var(--green), var(--green-light)); color:white; padding:12px 26px; font-size:1rem; box-shadow:0 2px 12px rgba(0,32,91,0.25); }
 .btn-gold { background:linear-gradient(135deg, var(--gold), var(--gold-light)); color:var(--green); padding:12px 26px; font-size:1rem; box-shadow:0 2px 12px rgba(201,168,76,0.35); }
 .btn-sm { padding:8px 16px; font-size:0.9rem; }
 .btn-ghost { background:transparent; color:var(--text-mid); border:1.5px solid var(--border); padding:8px 16px; font-size:0.9rem; }
@@ -92,17 +92,17 @@ input[type=number].num-input:focus { border-color:var(--green-light); background
 .table-wrap { width:100%; }
 .data-table { width:100%; border-collapse:collapse; font-size:0.95rem; table-layout:auto; }
 .data-table th { background:var(--green); color:var(--gold-light); padding:11px 13px; text-align:left; font-size:0.8rem; letter-spacing:0.07em; text-transform:uppercase; font-weight:600; white-space:nowrap; }
-.data-table td { padding:10px 13px; border-bottom:1px solid #ece7d8; vertical-align:middle; white-space:normal; word-break:break-word; }
+.data-table td { padding:10px 13px; border-bottom:1px solid #e0e4ee; vertical-align:middle; white-space:normal; word-break:break-word; }
 .data-table tr:nth-child(even) td { background:var(--row-alt); }
-.data-table tr:hover td { background:#edf5ef; }
+.data-table tr:hover td { background:#eaeff8; }
 .name-cell { font-weight:600; color:var(--green); white-space:nowrap; }
 .pick-correct { color:var(--correct); font-weight:600; }
 .pick-partial { color:#a07800; font-weight:600; text-decoration:underline; text-underline-offset:3px; }
 .pick-wrong { color:var(--wrong); }
 .score-cell { font-family:'Playfair Display',serif; font-size:1.15rem; font-weight:700; color:var(--green); }
 
-.lb-row { display:flex; align-items:center; padding:13px 22px; border-bottom:1px solid #ece7d8; transition:background 0.1s; }
-.lb-row:hover { background:#f2efe6; }
+.lb-row { display:flex; align-items:center; padding:13px 22px; border-bottom:1px solid #e0e4ee; transition:background 0.1s; }
+.lb-row:hover { background:#edf1f8; }
 .lb-row:last-child { border-bottom:none; }
 .lb-row.r1 { background:linear-gradient(90deg,#fdf6e3,white); }
 .lb-row.r2 { background:linear-gradient(90deg,#f7f5f1,white); }
@@ -124,15 +124,11 @@ input[type=number].num-input:focus { border-color:var(--green-light); background
 .chip button:hover { color:#b94040; }
 
 /* Loading spinner */
-.spinner { display:inline-block; width:18px; height:18px; border:2.5px solid rgba(26,71,49,0.15); border-top-color:var(--green); border-radius:50%; animation:spin 0.7s linear infinite; vertical-align:middle; margin-right:8px; }
+.spinner { display:inline-block; width:18px; height:18px; border:2.5px solid rgba(0,32,91,0.15); border-top-color:var(--green); border-radius:50%; animation:spin 0.7s linear infinite; vertical-align:middle; margin-right:8px; }
 @keyframes spin { to { transform:rotate(360deg); } }
 .loading-bar { text-align:center; padding:32px; color:var(--text-light); font-size:0.95rem; }
 
 /* Setup banner */
-.setup-banner { background:#fff3cd; border:1.5px solid #f4d03f; border-radius:10px; padding:18px 20px; margin-bottom:22px; }
-.setup-banner h3 { font-family:'Playfair Display',serif; color:#7d6608; margin-bottom:8px; }
-.setup-banner p { font-size:0.9rem; color:#7d6608; margin-bottom:10px; }
-.setup-banner code { background:#fef9e7; border:1px solid #f4d03f; border-radius:4px; padding:2px 7px; font-family:monospace; font-size:0.88rem; color:#5d4e02; word-break:break-all; }
 
 @media(max-width:600px){
   .card-body{padding:14px;} .lb-breakdown{display:none;}
@@ -151,12 +147,12 @@ input[type=number].num-input:focus { border-color:var(--green-light); background
 <body>
 
 <div class="majors-nav">
-  <div style="width:80px"></div>
+  <div style="width:80px"><a href="index.html" class="majors-link">Home</a></div>
   <div class="majors-center">
     <span class="majors-nav-label">2026 Majors</span>
-    <a href="index.html" class="majors-link active">The Masters</a>
+    <a href="masters.html" class="majors-link">The Masters</a>
     <span class="majors-sep">·</span>
-    <a href="pga-championship.html" class="majors-link">PGA Championship</a>
+    <a href="pga-championship.html" class="majors-link active">PGA Championship</a>
     <span class="majors-sep">·</span>
     <a href="us-open.html" class="majors-link">US Open</a>
     <span class="majors-sep">·</span>
@@ -170,10 +166,10 @@ input[type=number].num-input:focus { border-color:var(--green-light); background
 </div>
 
 <div class="site-header">
-  <div class="header-badge">Augusta · April 9–12, 2026</div>
-  <h1>Masters <span>Pick'em</span></h1>
-  <p>Rory McIlroy defends · $10 entry · 1st 70% · 2nd 20% · 3rd 10%</p>
-  <div id="mastersCountdown" style="margin-top:12px;font-family:'Playfair Display',serif;font-size:clamp(1.3rem,4vw,2rem);font-weight:700;color:#fff;letter-spacing:0.04em;text-shadow:0 0 18px rgba(201,168,76,0.7),0 2px 6px rgba(0,0,0,0.4);"></div>
+  <div class="header-badge">Aronimink · May 14–17, 2026</div>
+  <h1>PGA Championship <span>Pick'em</span></h1>
+  <p>$10 entry · 1st 70% · 2nd 20% · 3rd 10%</p>
+  <div id="tournamentCountdown" style="margin-top:12px;font-family:'Playfair Display',serif;font-size:clamp(1.3rem,4vw,2rem);font-weight:700;color:#fff;letter-spacing:0.04em;text-shadow:0 0 18px rgba(201,168,76,0.7),0 2px 6px rgba(0,0,0,0.4);"></div>
 </div>
 
 <div class="nav-tabs">
@@ -184,8 +180,8 @@ input[type=number].num-input:focus { border-color:var(--green-light); background
 </div>
 
 <!-- ADMIN PASSWORD MODAL -->
-<div id="adminModalBg" style="display:none;position:fixed;inset:0;background:rgba(26,71,49,0.7);z-index:1000;align-items:center;justify-content:center;backdrop-filter:blur(4px);">
-  <div style="background:white;border-radius:14px;padding:32px 28px;max-width:360px;width:92%;box-shadow:0 12px 48px rgba(26,71,49,0.35);">
+<div id="adminModalBg" style="display:none;position:fixed;inset:0;background:rgba(0,32,91,0.7);z-index:1000;align-items:center;justify-content:center;backdrop-filter:blur(4px);">
+  <div style="background:white;border-radius:14px;padding:32px 28px;max-width:360px;width:92%;box-shadow:0 12px 48px rgba(0,32,91,0.35);">
     <div style="font-family:'Playfair Display',serif;font-size:1.5rem;font-weight:700;color:var(--green);margin-bottom:8px;">🔒 Admin Access</div>
     <p style="font-size:0.9rem;color:var(--text-mid);margin-bottom:18px;">Enter the admin password to continue.</p>
     <input type="password" id="adminPwInput" class="plain-input" placeholder="Password" style="width:100%;margin-bottom:14px;">
@@ -201,7 +197,6 @@ input[type=number].num-input:focus { border-color:var(--green-light); background
 
   <!-- ══════ PICKS ══════ -->
   <div class="panel active" id="panel-picks">
-    <div id="setupBannerPicks"></div>
     <div class="card">
       <div class="card-header">
         <div>
@@ -210,7 +205,7 @@ input[type=number].num-input:focus { border-color:var(--green-light); background
         </div>
       </div>
       <div class="card-body">
-        <div style="background:linear-gradient(135deg,#1a4731,#245c3e);border-radius:10px;padding:14px 18px;margin-bottom:20px;display:flex;flex-wrap:wrap;gap:16px;align-items:center;">
+        <div style="background:linear-gradient(135deg,#00205b,#002d7f);border-radius:10px;padding:14px 18px;margin-bottom:20px;display:flex;flex-wrap:wrap;gap:16px;align-items:center;">
           <div style="color:var(--gold-light);font-family:'Playfair Display',serif;font-size:1.05rem;font-weight:700;">💰 Entry Fee: $10</div>
           <div style="display:flex;gap:10px;flex-wrap:wrap;">
             <span style="background:rgba(201,168,76,0.18);border:1px solid rgba(201,168,76,0.35);border-radius:6px;padding:4px 12px;font-size:0.9rem;color:var(--gold-light);font-weight:600;">🥇 1st · 70%</span>
@@ -225,13 +220,13 @@ input[type=number].num-input:focus { border-color:var(--green-light); background
           <div class="score-badge">⚡ Lowest Round <span class="pts">2 pts</span></div>
           <div class="score-badge">🎯 Exact position (2nd–12th) <span class="pts">2 pts</span></div>
           <div class="score-badge">📍 In top 12, wrong spot <span class="pts">1 pt</span></div>
-          <div class="score-badge" style="margin-left:auto;background:#e8f5ee;border-color:#b7d9c4;">Max <span class="pts" style="background:var(--green-light);">27 pts</span></div>
+          <div class="score-badge" style="margin-left:auto;background:#e8eef8;border-color:#b0c0d8;">Max <span class="pts" style="background:var(--green-light);">27 pts</span></div>
         </div>
 
         <div id="lockNotice" style="display:none;background:linear-gradient(135deg,#6b1a1a,#8b2020);border-radius:10px;padding:20px 22px;margin-bottom:20px;text-align:center;">
           <div style="font-size:1.8rem;margin-bottom:8px;">🔒</div>
           <div style="font-family:'Playfair Display',serif;font-size:1.2rem;color:#ffd5d5;font-weight:700;margin-bottom:6px;">Pool is Locked</div>
-          <div style="color:rgba(255,210,210,0.75);font-size:0.95rem;">The Masters has started — picks are now closed. Check the Leaderboard to follow the action!</div>
+          <div style="color:rgba(255,210,210,0.75);font-size:0.95rem;">The PGA Championship has started — picks are now closed. Check the Leaderboard to follow the action!</div>
         </div>
 
         <div id="pickFormBody">
@@ -261,7 +256,7 @@ input[type=number].num-input:focus { border-color:var(--green-light); background
           <div class="form-section">
             <div class="form-section-title">🏆 Winner &nbsp;<small style="font-weight:400;color:var(--text-light);">5 points</small></div>
             <div class="field" style="max-width:260px;">
-              <label>Masters Champion</label>
+              <label>PGA Championship Winner</label>
               <div id="combo-winner"></div>
             </div>
           </div>
@@ -339,10 +334,9 @@ input[type=number].num-input:focus { border-color:var(--green-light); background
 
   <!-- ══════ ADMIN ══════ -->
   <div class="panel" id="panel-admin">
-    <div id="setupBannerAdmin"></div>
 
     <div class="card">
-      <div class="card-header"><div><h2>🔐 Pool Lock</h2><p>Lock the pool when the Masters starts to prevent new or changed entries</p></div></div>
+      <div class="card-header"><div><h2>🔐 Pool Lock</h2><p>Lock the pool when the PGA Championship starts to prevent new or changed entries</p></div></div>
       <div class="card-body">
         <div id="lockStatus" style="display:flex;align-items:center;gap:16px;flex-wrap:wrap;">
           <div id="lockIndicator" style="display:flex;align-items:center;gap:8px;font-size:1rem;font-weight:600;"></div>
@@ -353,13 +347,13 @@ input[type=number].num-input:focus { border-color:var(--green-light); background
     </div>
 
     <div class="card">
-      <div class="card-header"><div><h2>⚙️ Player Roster</h2><p>Full 2026 Masters field pre-loaded · add/remove as needed</p></div></div>
+      <div class="card-header"><div><h2>⚙️ Player Roster</h2><p>2026 PGA Championship field · add/remove as needed</p></div></div>
       <div class="card-body">
         <div id="playerChips" style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px;max-height:180px;overflow-y:auto;"></div>
         <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
           <input type="text" class="plain-input" id="newPlayerInput" placeholder="Add player…" style="min-width:200px;" onkeydown="if(event.key==='Enter')addPlayer()">
           <button class="btn btn-primary btn-sm" onclick="addPlayer()">+ Add</button>
-          <button class="btn btn-ghost btn-sm" onclick="resetPlayers()">Reset to 2026 Field</button>
+          <button class="btn btn-ghost btn-sm" onclick="resetPlayers()">Reset to Default Field</button>
         </div>
       </div>
     </div>
@@ -402,34 +396,28 @@ input[type=number].num-input:focus { border-color:var(--green-light); background
 
 </div><!-- end container -->
 
+<script src="pool-api.js"></script>
 <script>
-// ════════════════════════════════════════════════
-// CONFIGURATION — paste your Apps Script URL here
-// ════════════════════════════════════════════════
-const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbxQYxMhRSonMipJPuJcUxAPGTGp_TTJxVBw7tbD30uVzrh-aXbqMamO24zJMnN3frqP/exec';
-
-const ADMIN_PASSWORD = 'augusta2026'; // ← change this
+const POOL = 'pga-championship-2026';
 
 const DEFAULT_PLAYERS = [
-  'Adam Scott','Akshay Bhatia','Aldrich Potgieter','Alex Noren','Angel Cabrera',
-  'Andrew Novak','Aaron Rai','Ben Griffin','Brandon Holtz','Brian Campbell',
-  'Brian Harman','Brooks Koepka','Bryson DeChambeau','Bubba Watson','Cameron Smith',
-  'Cameron Young','Carlos Ortiz','Charl Schwartzel','Chris Gotterup','Chris Kirk',
-  'Collin Morikawa','Corey Conners','Danny Willett','Dustin Johnson','Ethan Fang',
-  'Fifa Laopakdee','Fred Couples','Harry Hall','Harris English','Hideki Matsuyama',
-  'J.J. Spaun','Jackson Herrington','Jason Day','Jacob Bridgeman','John Keefer',
-  'Jon Rahm','Jose Maria Olazabal','Jordan Spieth','Justin Rose','Justin Thomas',
-  'Keegan Bradley','Kristoffer Reitan','Kurt Kitayama','Li Haotong','Ludvig Aberg',
-  'Marco Penge','Mason Howell','Mateo Pulcini','Matt Fitzpatrick','Maverick McNealy',
-  'Max Greyserman','Max Homa','Michael Brennan','Michael Kim','Mike Weir',
-  'Min Woo Lee','Naoyuki Kataoka','Nick Taylor','Nico Echavarria','Nicolai Hojgaard',
-  'Patrick Cantlay','Patrick Reed','Phil Mickelson','Rasmus Hojgaard',
-  'Rasmus Neergaard-Petersen','Robert MacIntyre','Rory McIlroy','Russell Henley',
-  'Ryan Fox','Ryan Gerard','Sam Burns','Sami Valimaki','Scottie Scheffler',
-  'Seamus Power','Sepp Straka','Sergio Garcia','Shane Lowry','Si Woo Kim',
-  'Sungjae Im','Tiger Woods','Tom Kim','Tom McKibbin','Tommy Fleetwood',
-  'Tony Finau','Tyrrell Hatton','Vijay Singh','Viktor Hovland','Wyndham Clark',
-  'Xander Schauffele','Zach Johnson'
+  'Aaron Rai','Adam Schenk','Akshay Bhatia','Aldrich Potgieter',
+  'Angel Cabrera','Ben Griffin','Brian Campbell','Brian Harman',
+  'Brooks Koepka','Bryson DeChambeau','Cameron Smith','Cameron Young',
+  'Chris Gotterup','Corey Conners','Davis Riley','Denny McCarthy',
+  'Harris English','J.J. Spaun','J.T. Poston','Jacob Bridgeman',
+  'Jason Day','Jason Dufner','Jhonattan Vegas','Jimmy Walker',
+  'Joe Highsmith','Joaquin Niemann','John Daly','Jon Rahm',
+  'Justin Rose','Justin Thomas','Keegan Bradley','Kurt Kitayama',
+  'Ludvig Aberg','Martin Kaymer','Matt Fitzpatrick','Michael Brennan',
+  'Nico Echavarria','Padraig Harrington','Patrick Cantlay','Phil Mickelson',
+  'Rasmus Hojgaard','Rich Beem','Ricky Castillo','Robert MacIntyre',
+  'Rory McIlroy','Russell Henley','Ryan Fox','Ryan Gerard',
+  'Sam Burns','Sami Valimaki','Scottie Scheffler','Sepp Straka',
+  'Shane Lowry','Shaun Micheel','Si Woo Kim','Steven Fisk',
+  'Stewart Cink','Taylor Pendrith','Tiger Woods','Tommy Fleetwood',
+  'Tyrrell Hatton','Viktor Hovland','William Mouw','Wyndham Clark',
+  'Xander Schauffele','Y.E. Yang','Collin Morikawa'
 ];
 
 const PLACE_LABELS = ['2nd','3rd','4th','5th','6th','7th','8th','9th','10th','11th','12th'];
@@ -441,39 +429,16 @@ let locked = false;
 const combos = {};
 let adminUnlocked = false;
 let pendingAdminTab = null;
-let resultSlotCounts = new Array(11).fill(1); // number of tied players per position slot
+let resultSlotCounts = new Array(11).fill(1);
 
 // ── API HELPERS ──
-function isConfigured() { return SCRIPT_URL && SCRIPT_URL !== 'YOUR_APPS_SCRIPT_URL_HERE'; }
 
-function showSetupBanner(containerId) {
-  const el = document.getElementById(containerId);
-  if (!el || isConfigured()) return;
-  el.innerHTML = `<div class="setup-banner">
-    <h3>⚠️ Setup Required</h3>
-    <p>To enable live shared data, paste your Google Apps Script URL into the HTML file. Open the file in a text editor and replace:</p>
-    <code>YOUR_APPS_SCRIPT_URL_HERE</code>
-    <p style="margin-top:8px;">with your deployed script URL. See the <strong>apps-script.js</strong> file for setup instructions.</p>
-  </div>`;
-}
 
 async function api(action, data = {}) {
-  if (!isConfigured()) throw new Error('not_configured');
-  const url = new URL(SCRIPT_URL);
-  url.searchParams.set('action', action);
-  if (action === 'get') {
-    const r = await fetch(url.toString());
-    return r.json();
-  }
-  const r = await fetch(url.toString(), {
-    method: 'POST',
-    body: JSON.stringify({ action, ...data })
-  });
-  return r.json();
+  return poolApi(POOL, action, data);
 }
 
 async function loadAll() {
-  if (!isConfigured()) return;
   try {
     const data = await api('get');
     if (data.entries) entries = data.entries;
@@ -591,7 +556,6 @@ function removeTiedPlayer(i, j) {
 
 function buildResultForm() {
   combos['rwinner'] = createCombo('result-combo-winner', 'rwinner');
-  // Set slot counts from existing results (handles legacy string or new array format)
   resultSlotCounts = new Array(11).fill(1);
   if (results && results.places) {
     results.places.forEach((p, i) => {
@@ -619,15 +583,15 @@ function showPanel(name, tab) {
   document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
   document.getElementById('panel-' + name).classList.add('active');
   tab.classList.add('active');
-  if (name === 'picks') { if (isConfigured()) loadAll().then(() => { applyLockToForm(); renderLockStatus(); }); }
-  if (name === 'entries') { renderEntries(); if (isConfigured()) loadAll().then(renderEntries); }
-  if (name === 'leaderboard') { renderLeaderboard(); if (isConfigured()) loadAll().then(renderLeaderboard); }
+  if (name === 'picks') { loadAll().then(() => { applyLockToForm(); renderLockStatus(); }); }
+  if (name === 'entries') { renderEntries(); loadAll().then(renderEntries); }
+  if (name === 'leaderboard') { renderLeaderboard(); loadAll().then(renderLeaderboard); }
   if (name === 'admin') renderAdmin();
 }
 
 // ── SUBMIT PICKS ──
 async function submitPicks() {
-  if (locked) return alert('The pool is locked — the Masters has started and picks are closed.');
+  if (locked) return alert('The pool is locked — the PGA Championship has started and picks are closed.');
   const name = document.getElementById('pickerName').value.trim();
   if (!name) return alert('Please enter your name.');
   const email = document.getElementById('pickerEmail').value.trim();
@@ -670,27 +634,17 @@ async function submitPicks() {
   btn.innerHTML = '<span class="spinner"></span>Saving…';
 
   try {
-    if (isConfigured()) {
-      const res = await api('saveEntry', { entry });
-      if (res.ok) {
-        await loadAll();
-        alert(`✅ ${res.updated ? 'Picks updated' : 'Picks submitted'} for ${name}!`);
-      } else {
-        alert('Error saving picks: ' + (res.error || 'Unknown error'));
-      }
-    } else {
-      // Fallback: local only
-      const idx = entries.findIndex(e => e.name.toLowerCase() === name.toLowerCase());
-      idx >= 0 ? entries[idx] = entry : entries.push(entry);
-      alert(`✅ Picks saved for ${name}! (local only — configure SCRIPT_URL to share)`);
-    }
+    const res = await api('saveEntry', { entry });
+    if (!res.ok) return alert('Error saving picks: ' + (res.error || 'Unknown error')); // keep the form filled in
+    await loadAll();
+    alert(`✅ ${res.updated ? 'Picks updated' : 'Picks submitted'} for ${name}!`);
+    clearForm();
   } catch(e) {
     alert('Error saving picks. Check your connection and try again.');
   } finally {
     btn.disabled = false;
     btn.innerHTML = '⛳ Submit My Picks';
   }
-  clearForm();
 }
 
 function clearForm() {
@@ -705,48 +659,34 @@ function clearForm() {
 }
 
 function autoPick() {
-  // Shuffle a copy of the player list and pick 13 unique players
   const pool = [...players].sort(() => Math.random() - 0.5);
   const winner = pool[0];
-  const rest = pool.slice(1, 12); // 11 players for 2nd–12th
-
+  const rest = pool.slice(1, 12);
   combos['winner'].setValue(winner);
   rest.forEach((p, i) => combos[`place${i}`].setValue(p));
-
-  // Reasonable score: Masters winners typically finish -10 to -20 vs par
+  // PGA Championship: typically -10 to -20
   const score = -(Math.floor(Math.random() * 11) + 10);
   document.getElementById('pick-score').value = score;
-
-  // Reasonable winning margin: 1–8 strokes, weighted toward 1–4
   const margins = [1,1,1,2,2,2,2,3,3,3,4,4,5,6,7,8];
-  const margin = margins[Math.floor(Math.random() * margins.length)];
-  document.getElementById('pick-margin').value = margin;
-
-  // Reasonable lowest round: 62–68
-  const lowRound = Math.floor(Math.random() * 7) + 62;
-  document.getElementById('pick-lowround').value = lowRound;
+  document.getElementById('pick-margin').value = margins[Math.floor(Math.random() * margins.length)];
+  document.getElementById('pick-lowround').value = Math.floor(Math.random() * 7) + 62;
 }
 
 async function loadExistingPicks() {
   const name = document.getElementById('lookupName').value.trim();
   const msg = document.getElementById('lookupMsg');
   if (!name) { msg.style.display=''; msg.style.color='#b94040'; msg.textContent='Please enter your name.'; return; }
-
-  if (isConfigured()) {
-    msg.style.display=''; msg.style.color='var(--text-mid)'; msg.textContent='Looking up picks…';
+  msg.style.display=''; msg.style.color='var(--text-mid)'; msg.textContent='Looking up picks…';
     await loadAll();
-  }
-
   const entry = entries.find(e => e.name.toLowerCase() === name.toLowerCase());
   if (!entry) { msg.style.display=''; msg.style.color='#b94040'; msg.textContent=`No entry found for "${name}". Check your spelling.`; return; }
   document.getElementById('pickerName').value = entry.name;
-  document.getElementById('pickerEmail').value = entry.email || '';
   document.getElementById('pick-score').value = entry.score;
   document.getElementById('pick-margin').value = entry.margin || '';
   document.getElementById('pick-lowround').value = entry.lowRound;
   combos['winner'].setValue(entry.winner);
   entry.places.forEach((p,i) => combos[`place${i}`].setValue(p));
-  msg.style.display=''; msg.style.color='var(--correct)'; msg.textContent=`✅ Picks loaded for ${entry.name}. Make your changes and click Submit.`;
+  msg.style.display=''; msg.style.color='var(--correct)'; msg.textContent=`✅ Picks loaded for ${entry.name}. Enter the same email as before, make your changes and click Submit.`;
   document.getElementById('pickerName').scrollIntoView({ behavior:'smooth', block:'center' });
 }
 
@@ -757,12 +697,10 @@ function renderEntries() {
   const empty = document.getElementById('entriesEmpty');
   const tableWrap = document.getElementById('entriesTableWrap');
   const loading = document.getElementById('entriesLoading');
-
   loading.style.display = 'none';
   if (!entries.length) { tableWrap.style.display='none'; empty.style.display=''; return; }
   empty.style.display = 'none';
   tableWrap.style.display = '';
-
   const scored = results != null;
   const cols = ['Participant','Winner (5)','Score (3)','Low Rd (2)','Margin (TB)',...PLACE_LABELS.map(l=>`${l} (1/2)`)];
   if (scored) cols.push('Total');
@@ -800,16 +738,14 @@ function renderLeaderboard() {
   const lbNotice = document.getElementById('lbNotice');
   const lbLoading = document.getElementById('lbLoading');
   lbLoading.style.display = 'none';
-
   if (!entries.length) { lb.innerHTML=''; lbEmpty.style.display=''; lbNotice.style.display='none'; return; }
   lbEmpty.style.display = 'none';
-
   if (!results) {
     lbNotice.style.display = '';
     const paidCount = entries.filter(e => e.paid).length;
     const pot = paidCount * 10;
     const pending = (entries.length - paidCount) * 10;
-    const potBar = entries.length > 0 ? `<div style="padding:12px 20px;background:linear-gradient(135deg,#1a4731,#245c3e);border-bottom:2px solid var(--gold);display:flex;gap:10px;flex-wrap:wrap;align-items:center;">
+    const potBar = entries.length > 0 ? `<div style="padding:12px 20px;background:linear-gradient(135deg,#00205b,#002d7f);border-bottom:2px solid var(--gold);display:flex;gap:10px;flex-wrap:wrap;align-items:center;">
       <span style="color:rgba(255,255,255,0.6);font-size:0.9rem;">💰 Current Pool: <strong style="color:var(--gold-light);">$${pot}</strong></span>
       <span style="background:rgba(201,168,76,0.18);border:1px solid rgba(201,168,76,0.35);border-radius:6px;padding:3px 10px;font-size:0.9rem;color:var(--gold-light);">🥇 $${Math.floor(pot*0.7)}</span>
       <span style="background:rgba(201,168,76,0.18);border:1px solid rgba(201,168,76,0.35);border-radius:6px;padding:3px 10px;font-size:0.9rem;color:var(--gold-light);">🥈 $${Math.floor(pot*0.2)}</span>
@@ -852,7 +788,7 @@ function renderLeaderboard() {
     marginDiff: results.margin != null && e.margin != null ? Math.abs(e.margin - results.margin) : 999
   })).sort((a,b) => b.total !== a.total ? b.total - a.total : a.marginDiff - b.marginDiff);
 
-  const prizeBar = `<div style="display:flex;gap:10px;flex-wrap:wrap;padding:14px 20px;background:linear-gradient(135deg,#1a4731,#245c3e);border-bottom:2px solid var(--gold);">
+  const prizeBar = `<div style="display:flex;gap:10px;flex-wrap:wrap;padding:14px 20px;background:linear-gradient(135deg,#00205b,#002d7f);border-bottom:2px solid var(--gold);">
     <span style="color:rgba(255,255,255,0.6);font-size:0.9rem;align-self:center;">💰 Prize Pool: <strong style="color:var(--gold-light);">$${pot}</strong></span>
     ${prizes.map((p,i)=>`<span style="background:rgba(201,168,76,0.18);border:1px solid rgba(201,168,76,0.35);border-radius:6px;padding:4px 12px;font-size:0.9rem;color:var(--gold-light);font-weight:600;">${medals[i]} $${p}</span>`).join('')}
   </div>`;
@@ -912,16 +848,11 @@ async function renderAdmin() {
   renderPlayerChips();
   buildResultForm();
   renderAdminEntries();
-  showSetupBanner('setupBannerAdmin');
 }
 
 async function toggleLock() {
-  locked = !locked;
-  renderLockStatus();
-  applyLockToForm();
-  if (isConfigured()) {
-    try { await api('setLocked', { locked }); } catch(e) { console.error(e); }
-  }
+  try { await api('setLocked', { locked: !locked }); } catch(e) { console.error(e); }
+  await loadAll();
 }
 
 function renderLockStatus() {
@@ -960,19 +891,20 @@ function renderPlayerChips() {
 async function addPlayer() {
   const inp = document.getElementById('newPlayerInput');
   const v = inp.value.trim();
-  if (!v || players.includes(v)) { inp.value=''; return; }
-  players.push(v); players.sort();
-  inp.value=''; renderPlayerChips();
-  if (isConfigured()) { try { await api('setPlayers', { players }); } catch(e){} }
+  inp.value = '';
+  if (!v || players.includes(v)) return;
+  await savePlayers([...players, v].sort());
 }
 async function removePlayer(i) {
-  players.splice(i,1); renderPlayerChips();
-  if (isConfigured()) { try { await api('setPlayers', { players }); } catch(e){} }
+  await savePlayers(players.filter((_, n) => n !== i));
 }
 async function resetPlayers() {
-  if (!confirm('Reset to default 2026 Masters field?')) return;
-  players = [...DEFAULT_PLAYERS]; renderPlayerChips();
-  if (isConfigured()) { try { await api('setPlayers', { players }); } catch(e){} }
+  if (!confirm('Reset to the default field?')) return;
+  await savePlayers([...DEFAULT_PLAYERS]);
+}
+async function savePlayers(list) {
+  try { await api('setPlayers', { players: list }); players = list; } catch(e) { console.error(e); }
+  renderPlayerChips();
 }
 
 async function saveResults() {
@@ -987,19 +919,18 @@ async function saveResults() {
   for (let i=0; i<11; i++) {
     const vals = getPlaceSlotValues(i).filter(v => v);
     if (!vals.length) return alert(`Please enter ${PLACE_LABELS[i]} place result.`);
-    places.push(vals); // always store as array (supports ties)
+    places.push(vals);
   }
-  results = { winner, score: parseInt(scoreVal), margin, lowRound, places };
-  if (isConfigured()) {
-    try { await api('setResults', { results }); } catch(e) { console.error(e); }
-  }
+  const saved = { winner, score: parseInt(scoreVal), margin, lowRound, places };
+  try { await api('setResults', { results: saved }); } catch(e) { return; }
+  results = saved;
   alert('✅ Results saved! Leaderboard updated.');
 }
 
 async function clearResults() {
   if (!confirm('Clear all results? Leaderboard will go blank.')) return;
+  try { await api('setResults', { results: null }); } catch(e) { return; }
   results = null;
-  if (isConfigured()) { try { await api('setResults', { results: null }); } catch(e){} }
   buildResultForm(); // rebuilds clean since results is now null
 }
 
@@ -1026,41 +957,24 @@ function renderAdminEntries() {
 }
 
 async function togglePaid(i, paid) {
-  entries[i].paid = paid;
-  // Update the label text immediately without full re-render
-  const row = document.getElementById('adminEntriesBody').rows[i];
-  if (row) {
-    const span = row.querySelector('td:nth-child(4) span');
-    if (span) { span.textContent = paid ? '✓ Paid' : 'Unpaid'; span.style.color = paid ? 'var(--correct)' : 'var(--text-light)'; }
-  }
-  if (isConfigured()) {
-    try { await api('setPaid', { name: entries[i].name, paid }); } catch(e) { console.error(e); }
-  }
+  try { await api('setPaid', { name: entries[i].name, paid }); entries[i].paid = paid; } catch(e) { console.error(e); }
+  renderAdminEntries();
 }
 
 async function removeEntry(i) {
   const name = entries[i].name;
   if (!confirm(`Remove entry for "${name}"?`)) return;
-  if (isConfigured()) {
-    try { await api('deleteEntry', { name }); await loadAll(); } catch(e) { console.error(e); }
-  } else {
-    entries.splice(i,1);
-  }
+  try { await api('deleteEntry', { name }); await loadAll(); } catch(e) { console.error(e); }
   renderAdminEntries();
 }
 
 async function clearAllEntries() {
   if (!confirm('Delete ALL entries? This cannot be undone.')) return;
-  if (isConfigured()) {
-    try { await api('clearEntries'); await loadAll(); } catch(e) { console.error(e); }
-  } else {
-    entries = [];
-  }
+  try { await api('clearEntries'); await loadAll(); } catch(e) { console.error(e); }
   renderAdminEntries();
 }
 
 // ── SCORING & UTILS ──
-// Handles both legacy string format and new array format for tied positions
 function placeIncludes(slot, player) {
   if (!slot || !player) return false;
   return Array.isArray(slot) ? slot.includes(player) : slot === player;
@@ -1097,12 +1011,16 @@ function exportCSV() {
   });
   const a = document.createElement('a');
   a.href = URL.createObjectURL(new Blob([csv],{type:'text/csv'}));
-  a.download = 'masters-pickem-2026.csv';
+  a.download = 'pga-championship-pickem-2026.csv';
   a.click();
 }
 
 // ── ADMIN GATE ──
-function requestAdmin(tab) {
+async function requestAdmin(tab) {
+  if (!adminUnlocked && await adminSignedIn()) {
+    adminUnlocked = true;
+    await loadAll();
+  }
   if (adminUnlocked) { showPanel('admin', tab); return; }
   pendingAdminTab = tab;
   document.getElementById('adminModalBg').style.display = 'flex';
@@ -1110,17 +1028,21 @@ function requestAdmin(tab) {
   document.getElementById('adminPwError').style.display = 'none';
   setTimeout(() => document.getElementById('adminPwInput').focus(), 80);
 }
-function checkAdminPw() {
-  const val = document.getElementById('adminPwInput').value;
-  if (val === ADMIN_PASSWORD) {
-    adminUnlocked = true;
-    closeAdminModal();
-    if (pendingAdminTab) showPanel('admin', pendingAdminTab);
-  } else {
-    document.getElementById('adminPwError').style.display = '';
-    document.getElementById('adminPwInput').value = '';
-    document.getElementById('adminPwInput').focus();
+async function checkAdminPw() {
+  const input = document.getElementById('adminPwInput');
+  const error = await adminSignIn(input.value);
+  input.value = '';
+  if (error) {
+    const el = document.getElementById('adminPwError');
+    el.textContent = error;
+    el.style.display = '';
+    input.focus();
+    return;
   }
+  adminUnlocked = true;
+  await loadAll(); // now includes email addresses
+  closeAdminModal();
+  if (pendingAdminTab) showPanel('admin', pendingAdminTab);
 }
 function closeAdminModal() { document.getElementById('adminModalBg').style.display = 'none'; }
 
@@ -1134,9 +1056,7 @@ document.getElementById('tab-leaderboard').addEventListener('click', function(){
 document.getElementById('adminTab').addEventListener('click', function(){ requestAdmin(this); });
 
 buildPickForm();
-showSetupBanner('setupBannerPicks');
 applyLockToForm();
-
 const isAdminMode = new URLSearchParams(window.location.search).has('admin');
 if (isAdminMode) {
   document.getElementById('adminTab').style.display = '';
@@ -1145,32 +1065,29 @@ if (isAdminMode) {
 }
 
 function updateCountdown() {
-  const el = document.getElementById('mastersCountdown');
+  const el = document.getElementById('tournamentCountdown');
   if (!el) return;
   const now = new Date();
-  const start = new Date('2026-04-09T00:00:00');
-  const end   = new Date('2026-04-12T23:59:59');
+  const start = new Date('2026-05-14T00:00:00');
+  const end   = new Date('2026-05-17T23:59:59');
   if (now < start) {
     const days = Math.ceil((start - now) / (1000 * 60 * 60 * 24));
     el.innerHTML = days === 1 ? '<span style="color:#ff4444">1</span> day to go' : `<span style="color:#ff4444">${days}</span> days to go`;
   } else if (now <= end) {
     const day = Math.floor((now - start) / (1000 * 60 * 60 * 24)) + 1;
-    el.innerHTML = `Day <span style="color:#ff4444">${day}</span> of the Masters`;
+    el.innerHTML = `Day <span style="color:#ff4444">${day}</span> of the PGA Championship`;
   } else {
     el.textContent = 'Tournament complete';
   }
 }
 updateCountdown();
 
-// If the tournament is over, hide Submit Picks
-const tournamentOver = new Date() > new Date('2026-04-12T23:59:59');
+const tournamentOver = new Date() > new Date('2026-05-17T23:59:59');
 if (tournamentOver) {
   document.getElementById('tab-picks').style.display = 'none';
   document.getElementById('panel-picks').classList.remove('active');
   document.getElementById('tab-picks').classList.remove('active');
 }
-
-// Default active panel: admin (if admin mode), else leaderboard (if over), else picks
 if (isAdminMode) {
   document.getElementById('panel-picks').classList.remove('active');
   document.getElementById('tab-picks').classList.remove('active');
