@@ -32,6 +32,14 @@ CREATE TABLE IF NOT EXISTS entries (
 );
 CREATE UNIQUE INDEX IF NOT EXISTS entries_pool_name ON entries (pool_id, lower(name));
 
+-- Details the organiser adds on the Users page. A person is their email address, see lib/people.js
+CREATE TABLE IF NOT EXISTS people (
+  email      text PRIMARY KEY CHECK (email = lower(email)),
+  first_name text NOT NULL DEFAULT '',
+  last_name  text NOT NULL DEFAULT '',
+  nickname   text NOT NULL DEFAULT ''
+);
+
 CREATE TABLE IF NOT EXISTS admin_attempts (
   ip text NOT NULL,
   at timestamptz NOT NULL DEFAULT now()

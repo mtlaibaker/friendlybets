@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Users · FriendlyBets</title>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,400..900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="theme.css">
+<style>
+h1 { font-size:clamp(1.6rem,3vw,2.1rem); }
+.intro { margin:8px 0 28px; max-width:75ch; }
+.person { padding:18px 0; border-top:1px solid var(--line); }
+.person .boxes { display:grid; grid-template-columns:1fr 1fr 1fr 1.7fr auto; gap:12px 16px; align-items:end; }
+.person p { margin-top:8px; overflow-wrap:anywhere; }
+@media (max-width:900px) {
+  .person .boxes { grid-template-columns:1fr 1fr; }
+  .person .boxes > :nth-child(n+3) { grid-column:1 / -1; }
+}
+</style>
+</head>
+<body class="users">
+<nav class="site-nav" id="siteNav"></nav>
+<main>
+  <h1>Users</h1>
+  <form class="box" id="signIn" hidden>
+    <p class="muted intro">Sign in as admin to see and edit everyone.</p>
+    <div class="fields"><label>Password <input type="password" id="password" autocomplete="current-password" required></label><button class="btn main">Sign in</button></div>
+    <p class="message bad" id="signInMessage" role="alert"></p>
+  </form>
+  <div id="tools" hidden>
+    <p class="muted intro">Everyone who has entered any pool. A new email address applies to all of that person's entries, and they need to use it to change their picks. Leaderboards keep the name typed in each pool.</p>
+    <div id="people"></div>
+  </div>
+  <p class="message bad" id="loadMessage" role="alert"></p>
+</main>
+<script src="site.js"></script>
+<script src="pool-api.js"></script>
+<script>
+const $ = id => document.getElementById(id);
+// Text always goes in through textContent or value, so names can never run as code.
+const el = (tag, props = {}, ...children) => {
+  const node = Object.assign(document.createElement(tag), props);
+  node.append(...children);
+  return node;
+};
+const FIELDS = [['firstName', 'First name'], ['lastName', 'Last name'], ['nickname', 'Nickname'], ['email', 'Email']];
+const nameOf = p => `${p.firstName} ${p.lastName}`.trim() || p.names[0] || p.email;
+const rows = new Map(); // person id → { person, form }
+
+async function request(options) {
+  try { return await (await fetch('/api/users', options)).json(); }
+  catch { return { ok: false, error: 'Could not reach the server. Please try again.' }; }
+}
+
+function draw(person, saved) {
+  const inputs = Object.fromEntries(FIELDS.map(([key]) => [key, el('input', {
+    type: key === 'email' ? 'email' : 'text', value: person[key], maxLength: key === 'email' ? 254 : 60, required: key === 'email', autocomplete: 'off' })]));
+  const button = el('button', { className: 'btn', textContent: 'Save', disabled: true });
+  const message = el('p', { className: 'message ' + (saved ? 'good' : 'bad'), textContent: saved || '', hidden: !saved });
+  message.setAttribute('role', 'status');
+  const say = text => { message.textContent = text; message.className = 'message bad'; message.hidden = !text; };
+  const form = el('form', { className: 'person' },
+    el('div', { className: 'boxes' }, ...FIELDS.map(([key, text]) => el('label', {}, text, inputs[key])), button),
+    el('p', { className: 'muted', textContent: person.names.length ? `Entered as ${person.names.join(', ')} in ${person.pools.join(', ')}` : 'No entries left' }),
+    message);
+  form.setAttribute('aria-label', nameOf(person));
+  form.oninput = () => { button.disabled = FIELDS.every(([key]) => inputs[key].value.trim() === person[key]); say(''); };
+  form.onsubmit = async event => {
+    event.preventDefault();
+    const data = Object.fromEntries(FIELDS.map(([key]) => [key, inputs[key].value.trim()]));
+    const newId = data.email.toLowerCase(), other = newId !== person.id && rows.get(newId);
+    if (other && !confirm(`${data.email} already belongs to ${nameOf(other.person)}. Combine them into one person? This cannot be undone.`)) return;
+    const controls = [button, ...Object.values(inputs)];
+    controls.forEach(c => { c.disabled = true; });
+    const res = await request({
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ id: person.id, ...data, combine: Boolean(other) }),
+    });
+    controls.forEach(c => { c.disabled = false; });
+    if (!res.ok) return say('Not saved: ' + res.error);
+    if (other) other.form.remove();
+    rows.delete(person.id);
+    form.replaceWith(draw(res.person, other ? 'Saved and combined.' : 'Saved.'));
+  };
+  rows.set(person.id, { person, form });
+  return form;
+}
+
+async function load() {
+  const { people, error } = await request();
+  $('loadMessage').textContent = people ? '' : error;
+  if (!people) return;
+  $('tools').hidden = false;
+  $('people').replaceChildren(...(people.length ? people.map(p => draw(p)) : [el('p', { className: 'muted', textContent: 'Nobody has entered a pool yet.' })]));
+}
+
+$('signIn').onsubmit = async event => {
+  event.preventDefault();
+  const error = await adminSignIn($('password').value);
+  $('password').value = '';
+  $('signInMessage').textContent = error;
+  if (error) return;
+  $('signIn').hidden = true;
+  load();
+};
+adminSignedIn().then(yes => { if (yes) load(); else $('signIn').hidden = false; });
+</script>
+</body>
+</html>

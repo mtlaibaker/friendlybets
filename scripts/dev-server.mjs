@@ -20,7 +20,7 @@ process.env.GMAIL_APP_PASSWORD = 'unused';
 useMailer({ verify: async () => {}, close() {}, sendMail: async m => console.log(`Email to ${m.to.address}: ${m.subject}\n${m.text}\n`) });
 
 const routes = {};
-for (const name of ['admin', 'email', 'pool', 'pools']) routes[`/api/${name}`] = (await import(`../api/${name}.js`)).default;
+for (const name of ['admin', 'email', 'pool', 'pools', 'users']) routes[`/api/${name}`] = (await import(`../api/${name}.js`)).default;
 const root = fileURLToPath(new URL('../public/', import.meta.url));
 const types = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css' };
 const port = process.env.PORT || 3000;
