@@ -3,29 +3,29 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>The Open Championship Pick'em 2026</title>
+    <title>US Open Pick'em 2026</title>
     <link
       href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=Source+Sans+3:wght@400;500;600&display=swap"
       rel="stylesheet"
     />
     <style>
       :root {
-        --green: #012169;
-        --green-mid: #011d80;
-        --green-light: #0233a8;
-        --gold: #c9a84c;
-        --gold-light: #e8c96e;
-        --gold-pale: #fdf6e3;
+        --green: #001a4d;
+        --green-mid: #002266;
+        --green-light: #003399;
+        --gold: #bf0a30;
+        --gold-light: #cc1133;
+        --gold-pale: #eef2fb;
         --off-white: #f4f6fb;
         --white: #ffffff;
-        --text: #01143d;
-        --text-mid: #1a2e6a;
-        --text-light: #5a70a0;
-        --border: #c0c8e0;
-        --row-alt: #eef0f8;
+        --text: #0a0e1a;
+        --text-mid: #2a3a5a;
+        --text-light: #6a7a9a;
+        --border: #c8d0e0;
+        --row-alt: #f0f2f8;
         --correct: #2d7a4f;
         --wrong: #b94040;
-        --shadow: 0 4px 32px rgba(1, 33, 105, 0.13);
+        --shadow: 0 4px 32px rgba(0, 26, 77, 0.13);
       }
       * {
         box-sizing: border-box;
@@ -45,12 +45,12 @@
         background-image:
           radial-gradient(
             ellipse at 20% 50%,
-            rgba(201, 168, 76, 0.1) 0%,
+            rgba(191, 10, 48, 0.15) 0%,
             transparent 60%
           ),
           radial-gradient(
             ellipse at 80% 50%,
-            rgba(201, 168, 76, 0.08) 0%,
+            rgba(191, 10, 48, 0.1) 0%,
             transparent 60%
           );
         padding: 32px 24px 24px;
@@ -60,7 +60,7 @@
       .header-badge {
         display: inline-block;
         border: 1.5px solid var(--gold);
-        color: var(--gold-light);
+        color: #ffffff;
         font-size: 0.8rem;
         letter-spacing: 0.2em;
         text-transform: uppercase;
@@ -76,7 +76,7 @@
         line-height: 1.05;
       }
       .site-header h1 span {
-        color: var(--gold-light);
+        color: #ffffff;
       }
       .site-header p {
         color: rgba(255, 255, 255, 0.5);
@@ -110,9 +110,9 @@
         color: rgba(255, 255, 255, 0.85);
       }
       .nav-tab.active {
-        color: var(--gold-light);
+        color: #ffffff;
         border-bottom-color: var(--gold);
-        background: rgba(201, 168, 76, 0.07);
+        background: rgba(191, 10, 48, 0.1);
       }
 
       .container {
@@ -178,7 +178,7 @@
       }
       .score-badge .pts {
         background: var(--green);
-        color: var(--gold-light);
+        color: #ffffff;
         border-radius: 4px;
         padding: 2px 8px;
         font-size: 0.82rem;
@@ -226,7 +226,7 @@
         background: white;
         border: 1.5px solid var(--green-light);
         border-radius: 8px;
-        box-shadow: 0 8px 28px rgba(1, 33, 105, 0.18);
+        box-shadow: 0 8px 28px rgba(0, 26, 77, 0.18);
         max-height: 220px;
         overflow-y: auto;
       }
@@ -250,7 +250,7 @@
         border-top: 1px solid #eee;
       }
       .combo-option.add-new:hover {
-        background: #f8edf0;
+        background: #eef0f8;
       }
 
       .form-section {
@@ -332,14 +332,14 @@
         color: white;
         padding: 12px 26px;
         font-size: 1rem;
-        box-shadow: 0 2px 12px rgba(1, 33, 105, 0.25);
+        box-shadow: 0 2px 12px rgba(0, 26, 77, 0.25);
       }
       .btn-gold {
         background: linear-gradient(135deg, var(--gold), var(--gold-light));
-        color: var(--green);
+        color: white;
         padding: 12px 26px;
         font-size: 1rem;
-        box-shadow: 0 2px 12px rgba(201, 168, 76, 0.35);
+        box-shadow: 0 2px 12px rgba(191, 10, 48, 0.35);
       }
       .btn-sm {
         padding: 8px 16px;
@@ -375,7 +375,7 @@
       }
       .data-table th {
         background: var(--green);
-        color: var(--gold-light);
+        color: #ffffff;
         padding: 11px 13px;
         text-align: left;
         font-size: 0.8rem;
@@ -386,7 +386,7 @@
       }
       .data-table td {
         padding: 10px 13px;
-        border-bottom: 1px solid #ead8da;
+        border-bottom: 1px solid #e0e4ee;
         vertical-align: middle;
         white-space: normal;
         word-break: break-word;
@@ -395,7 +395,7 @@
         background: var(--row-alt);
       }
       .data-table tr:hover td {
-        background: #f0e8ea;
+        background: #eaeff8;
       }
       .name-cell {
         font-weight: 600;
@@ -426,23 +426,23 @@
         display: flex;
         align-items: center;
         padding: 13px 22px;
-        border-bottom: 1px solid #ead8da;
+        border-bottom: 1px solid #e0e4ee;
         transition: background 0.1s;
       }
       .lb-row:hover {
-        background: #f2e8ea;
+        background: #edf1f8;
       }
       .lb-row:last-child {
         border-bottom: none;
       }
       .lb-row.r1 {
-        background: linear-gradient(90deg, #fdf6e3, white);
+        background: linear-gradient(90deg, #fff5f6, white);
       }
       .lb-row.r2 {
-        background: linear-gradient(90deg, #f7f3f0, white);
+        background: linear-gradient(90deg, #f7f5f1, white);
       }
       .lb-row.r3 {
-        background: linear-gradient(90deg, #f5f0ec, white);
+        background: linear-gradient(90deg, #f5f2ec, white);
       }
       .lb-rank {
         font-family: "Playfair Display", serif;
@@ -532,7 +532,7 @@
         display: inline-block;
         width: 18px;
         height: 18px;
-        border: 2.5px solid rgba(1, 33, 105, 0.15);
+        border: 2.5px solid rgba(0, 26, 77, 0.15);
         border-top-color: var(--green);
         border-radius: 50%;
         animation: spin 0.7s linear infinite;
@@ -551,33 +551,6 @@
         font-size: 0.95rem;
       }
 
-      .setup-banner {
-        background: #fff3cd;
-        border: 1.5px solid #f4d03f;
-        border-radius: 10px;
-        padding: 18px 20px;
-        margin-bottom: 22px;
-      }
-      .setup-banner h3 {
-        font-family: "Playfair Display", serif;
-        color: #7d6608;
-        margin-bottom: 8px;
-      }
-      .setup-banner p {
-        font-size: 0.9rem;
-        color: #7d6608;
-        margin-bottom: 10px;
-      }
-      .setup-banner code {
-        background: #fef9e7;
-        border: 1px solid #f4d03f;
-        border-radius: 4px;
-        padding: 2px 7px;
-        font-family: monospace;
-        font-size: 0.88rem;
-        color: #5d4e02;
-        word-break: break-all;
-      }
 
       @media (max-width: 600px) {
         .card-body {
@@ -592,28 +565,70 @@
         }
       }
 
-      .majors-nav { background:#0a0a0a; display:flex; align-items:center; padding:6px 16px; }
-      .majors-center { display:flex; align-items:center; gap:4px; flex-wrap:wrap; justify-content:center; flex:1; }
-      .majors-nav-label { color:rgba(255,255,255,0.35); font-size:0.75rem; letter-spacing:0.14em; text-transform:uppercase; margin-right:6px; font-family:'Source Sans 3',sans-serif; }
-      .majors-link { color:rgba(255,255,255,0.5); font-size:0.82rem; font-weight:600; text-decoration:none; padding:4px 12px; border-radius:4px; letter-spacing:0.05em; font-family:'Source Sans 3',sans-serif; transition:color 0.15s, background 0.15s; }
-      .majors-link:hover { color:white; background:rgba(255,255,255,0.08); }
-      .majors-link.active { color:var(--gold-light); background:rgba(201,168,76,0.12); pointer-events:none; }
-      .majors-sep { color:rgba(255,255,255,0.18); font-size:0.8rem; user-select:none; }
+      .majors-nav {
+        background: #0a0a0a;
+        display: flex;
+        align-items: center;
+        padding: 6px 16px;
+      }
+      .majors-center {
+        display: flex;
+        align-items: center;
+        gap: 4px;
+        flex-wrap: wrap;
+        justify-content: center;
+        flex: 1;
+      }
+      .majors-nav-label {
+        color: rgba(255, 255, 255, 0.35);
+        font-size: 0.75rem;
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+        margin-right: 6px;
+        font-family: "Source Sans 3", sans-serif;
+      }
+      .majors-link {
+        color: rgba(255, 255, 255, 0.5);
+        font-size: 0.82rem;
+        font-weight: 600;
+        text-decoration: none;
+        padding: 4px 12px;
+        border-radius: 4px;
+        letter-spacing: 0.05em;
+        font-family: "Source Sans 3", sans-serif;
+        transition:
+          color 0.15s,
+          background 0.15s;
+      }
+      .majors-link:hover {
+        color: white;
+        background: rgba(255, 255, 255, 0.08);
+      }
+      .majors-link.active {
+        color: #ffffff;
+        background: rgba(191, 10, 48, 0.35);
+        border-radius: 4px;
+        pointer-events: none;
+      }
+      .majors-sep {
+        color: rgba(255, 255, 255, 0.18);
+        font-size: 0.8rem;
+        user-select: none;
+      }
     </style>
   </head>
   <body>
-
     <div class="majors-nav">
-      <div style="width:80px"></div>
+      <div style="width:80px"><a href="index.html" class="majors-link">Home</a></div>
       <div class="majors-center">
         <span class="majors-nav-label">2026 Majors</span>
-        <a href="index.html" class="majors-link">The Masters</a>
+        <a href="masters.html" class="majors-link">The Masters</a>
         <span class="majors-sep">·</span>
         <a href="pga-championship.html" class="majors-link">PGA Championship</a>
         <span class="majors-sep">·</span>
-        <a href="us-open.html" class="majors-link">US Open</a>
+        <a href="us-open.html" class="majors-link active">US Open</a>
         <span class="majors-sep">·</span>
-        <a href="the-open.html" class="majors-link active">The Open</a>
+        <a href="the-open.html" class="majors-link">The Open</a>
         <span class="majors-sep">·</span>
         <a href="world-cup.html" class="majors-link">World Cup</a>
       </div>
@@ -623,8 +638,8 @@
     </div>
 
     <div class="site-header">
-      <div class="header-badge">Royal Birkdale · July 16–19, 2026</div>
-      <h1>The Open <span>Pick'em</span></h1>
+      <div class="header-badge">Shinnecock Hills · June 18–21, 2026</div>
+      <h1>US Open <span>Pick'em</span></h1>
       <p>$10 entry · 1st 70% · 2nd 20% · 3rd 10%</p>
       <div
         id="tournamentCountdown"
@@ -636,7 +651,7 @@
           color: #fff;
           letter-spacing: 0.04em;
           text-shadow:
-            0 0 18px rgba(201, 168, 76, 0.7),
+            0 0 18px rgba(191, 10, 48, 0.7),
             0 2px 6px rgba(0, 0, 0, 0.4);
         "
       ></div>
@@ -658,7 +673,7 @@
         display: none;
         position: fixed;
         inset: 0;
-        background: rgba(1, 33, 105, 0.7);
+        background: rgba(0, 26, 77, 0.7);
         z-index: 1000;
         align-items: center;
         justify-content: center;
@@ -672,7 +687,7 @@
           padding: 32px 28px;
           max-width: 360px;
           width: 92%;
-          box-shadow: 0 12px 48px rgba(1, 33, 105, 0.35);
+          box-shadow: 0 12px 48px rgba(0, 26, 77, 0.35);
         "
       >
         <div
@@ -723,7 +738,6 @@
     <div class="container">
       <!-- ══════ PICKS ══════ -->
       <div class="panel active" id="panel-picks">
-        <div id="setupBannerPicks"></div>
         <div class="card">
           <div class="card-header">
             <div>
@@ -737,7 +751,7 @@
           <div class="card-body">
             <div
               style="
-                background: linear-gradient(135deg, #012169, #011d80);
+                background: linear-gradient(135deg, #001a4d, #002266);
                 border-radius: 10px;
                 padding: 14px 18px;
                 margin-bottom: 20px;
@@ -749,7 +763,7 @@
             >
               <div
                 style="
-                  color: var(--gold-light);
+                  color: #ffffff;
                   font-family: &quot;Playfair Display&quot;, serif;
                   font-size: 1.05rem;
                   font-weight: 700;
@@ -760,36 +774,36 @@
               <div style="display: flex; gap: 10px; flex-wrap: wrap">
                 <span
                   style="
-                    background: rgba(201, 168, 76, 0.18);
-                    border: 1px solid rgba(201, 168, 76, 0.35);
+                    background: rgba(191, 10, 48, 0.18);
+                    border: 1px solid rgba(191, 10, 48, 0.35);
                     border-radius: 6px;
                     padding: 4px 12px;
                     font-size: 0.9rem;
-                    color: var(--gold-light);
+                    color: #ffffff;
                     font-weight: 600;
                   "
                   >🥇 1st · 70%</span
                 >
                 <span
                   style="
-                    background: rgba(201, 168, 76, 0.18);
-                    border: 1px solid rgba(201, 168, 76, 0.35);
+                    background: rgba(191, 10, 48, 0.18);
+                    border: 1px solid rgba(191, 10, 48, 0.35);
                     border-radius: 6px;
                     padding: 4px 12px;
                     font-size: 0.9rem;
-                    color: var(--gold-light);
+                    color: #ffffff;
                     font-weight: 600;
                   "
                   >🥈 2nd · 20%</span
                 >
                 <span
                   style="
-                    background: rgba(201, 168, 76, 0.18);
-                    border: 1px solid rgba(201, 168, 76, 0.35);
+                    background: rgba(191, 10, 48, 0.18);
+                    border: 1px solid rgba(191, 10, 48, 0.35);
                     border-radius: 6px;
                     padding: 4px 12px;
                     font-size: 0.9rem;
-                    color: var(--gold-light);
+                    color: #ffffff;
                     font-weight: 600;
                   "
                   >🥉 3rd · 10%</span
@@ -819,8 +833,8 @@
                 class="score-badge"
                 style="
                   margin-left: auto;
-                  background: #f8edf0;
-                  border-color: #c0c8e0;
+                  background: #e8eef8;
+                  border-color: #b0c0d8;
                 "
               >
                 Max
@@ -854,8 +868,8 @@
                 Pool is Locked
               </div>
               <div style="color: rgba(255, 210, 210, 0.75); font-size: 0.95rem">
-                The Open Championship has started — picks are now closed. Check
-                the Leaderboard to follow the action!
+                The US Open has started — picks are now closed. Check the
+                Leaderboard to follow the action!
               </div>
             </div>
 
@@ -947,7 +961,7 @@
                   >
                 </div>
                 <div class="field" style="max-width: 260px">
-                  <label>Open Championship Winner</label>
+                  <label>US Open Champion</label>
                   <div id="combo-winner"></div>
                 </div>
               </div>
@@ -968,21 +982,21 @@
                   "
                 >
                   <div class="field">
-                    <label>Winning Score (vs par, e.g. -15)</label>
+                    <label>Winning Score (vs par, e.g. -5)</label>
                     <input
                       type="number"
                       class="num-input"
                       id="pick-score"
-                      placeholder="-15"
+                      placeholder="-5"
                     />
                   </div>
                   <div class="field">
-                    <label>Lowest Single Round (score, e.g. 63)</label>
+                    <label>Lowest Single Round (score, e.g. 65)</label>
                     <input
                       type="number"
                       class="num-input"
                       id="pick-lowround"
-                      placeholder="e.g. 63"
+                      placeholder="e.g. 65"
                       min="55"
                       max="80"
                     />
@@ -1013,7 +1027,7 @@
                     type="number"
                     class="num-input"
                     id="pick-margin"
-                    placeholder="e.g. 3"
+                    placeholder="e.g. 2"
                     min="1"
                     max="20"
                   />
@@ -1143,14 +1157,13 @@
 
       <!-- ══════ ADMIN ══════ -->
       <div class="panel" id="panel-admin">
-        <div id="setupBannerAdmin"></div>
 
         <div class="card">
           <div class="card-header">
             <div>
               <h2>🔐 Pool Lock</h2>
               <p>
-                Lock the pool when The Open starts to prevent new or changed
+                Lock the pool when the US Open starts to prevent new or changed
                 entries
               </p>
             </div>
@@ -1198,7 +1211,7 @@
           <div class="card-header">
             <div>
               <h2>⚙️ Player Roster</h2>
-              <p>2026 Open Championship field · add/remove as needed</p>
+              <p>2026 US Open field · add/remove as needed</p>
             </div>
           </div>
           <div class="card-body">
@@ -1272,7 +1285,7 @@
                   type="number"
                   class="num-input"
                   id="result-score"
-                  placeholder="-15"
+                  placeholder="-5"
                 />
               </div>
               <div class="field">
@@ -1281,7 +1294,7 @@
                   type="number"
                   class="num-input"
                   id="result-lowround"
-                  placeholder="e.g. 63"
+                  placeholder="e.g. 65"
                   min="55"
                   max="80"
                 />
@@ -1312,7 +1325,7 @@
                   type="number"
                   class="num-input"
                   id="result-margin"
-                  placeholder="e.g. 3"
+                  placeholder="e.g. 2"
                   min="1"
                   max="20"
                 />
@@ -1371,14 +1384,9 @@
     </div>
     <!-- end container -->
 
+    <script src="pool-api.js"></script>
     <script>
-      // ════════════════════════════════════════════════
-      // CONFIGURATION — paste your Apps Script URL here
-      // ════════════════════════════════════════════════
-      const SCRIPT_URL =
-        "https://script.google.com/macros/s/AKfycbybosmYcFSQI8TDK7NFzAVNc1BMlbdYcHKVRg-30rUf3IrylRn_iN3Cs41BZ7xVXTRTCg/exec";
-
-      const ADMIN_PASSWORD = "pga2026"; // ← change this
+      const POOL = 'us-open-2026';
 
       const DEFAULT_PLAYERS = [
         "Adam Scott",
@@ -1388,21 +1396,27 @@
         "Andrew Novak",
         "Aaron Rai",
         "Ben Griffin",
+        "Brandon Holtz",
         "Brian Harman",
         "Brooks Koepka",
         "Bryson DeChambeau",
+        "Bubba Watson",
         "Cameron Smith",
         "Cameron Young",
+        "Carlos Ortiz",
         "Chris Gotterup",
         "Chris Kirk",
         "Collin Morikawa",
         "Corey Conners",
         "Danny Willett",
         "Dustin Johnson",
+        "Ethan Fang",
+        "Fred Couples",
         "Harry Hall",
         "Harris English",
         "Hideki Matsuyama",
         "J.J. Spaun",
+        "Jackson Herrington",
         "Jason Day",
         "Jacob Bridgeman",
         "Jon Rahm",
@@ -1413,6 +1427,7 @@
         "Kurt Kitayama",
         "Li Haotong",
         "Ludvig Aberg",
+        "Marco Penge",
         "Matt Fitzpatrick",
         "Maverick McNealy",
         "Max Greyserman",
@@ -1422,6 +1437,7 @@
         "Nicolai Hojgaard",
         "Patrick Cantlay",
         "Patrick Reed",
+        "Phil Mickelson",
         "Rasmus Hojgaard",
         "Robert MacIntyre",
         "Rory McIlroy",
@@ -1435,6 +1451,7 @@
         "Shane Lowry",
         "Si Woo Kim",
         "Sungjae Im",
+        "Tiger Woods",
         "Tom Kim",
         "Tommy Fleetwood",
         "Tony Finau",
@@ -1469,38 +1486,14 @@
       let resultSlotCounts = new Array(11).fill(1);
 
       // ── API HELPERS ──
-      function isConfigured() {
-        return SCRIPT_URL && SCRIPT_URL !== "YOUR_THEOPEN_APPS_SCRIPT_URL_HERE";
-      }
+      
 
-      function showSetupBanner(containerId) {
-        const el = document.getElementById(containerId);
-        if (!el || isConfigured()) return;
-        el.innerHTML = `<div class="setup-banner">
-    <h3>⚠️ Setup Required</h3>
-    <p>To enable live shared data, paste your Google Apps Script URL into this HTML file. Open the file in a text editor and replace:</p>
-    <code>YOUR_THEOPEN_APPS_SCRIPT_URL_HERE</code>
-    <p style="margin-top:8px;">with your deployed script URL. See the <strong>apps-script.js</strong> file for setup instructions.</p>
-  </div>`;
-      }
 
       async function api(action, data = {}) {
-        if (!isConfigured()) throw new Error("not_configured");
-        const url = new URL(SCRIPT_URL);
-        url.searchParams.set("action", action);
-        if (action === "get") {
-          const r = await fetch(url.toString());
-          return r.json();
-        }
-        const r = await fetch(url.toString(), {
-          method: "POST",
-          body: JSON.stringify({ action, ...data }),
-        });
-        return r.json();
+        return poolApi(POOL, action, data);
       }
 
       async function loadAll() {
-        if (!isConfigured()) return;
         try {
           const data = await api("get");
           if (data.entries) entries = data.entries;
@@ -1708,19 +1701,18 @@
         document.getElementById("panel-" + name).classList.add("active");
         tab.classList.add("active");
         if (name === "picks") {
-          if (isConfigured())
-            loadAll().then(() => {
-              applyLockToForm();
-              renderLockStatus();
-            });
+          loadAll().then(() => {
+            applyLockToForm();
+            renderLockStatus();
+          });
         }
         if (name === "entries") {
           renderEntries();
-          if (isConfigured()) loadAll().then(renderEntries);
+          loadAll().then(renderEntries);
         }
         if (name === "leaderboard") {
           renderLeaderboard();
-          if (isConfigured()) loadAll().then(renderLeaderboard);
+          loadAll().then(renderLeaderboard);
         }
         if (name === "admin") renderAdmin();
       }
@@ -1729,7 +1721,7 @@
       async function submitPicks() {
         if (locked)
           return alert(
-            "The pool is locked — The Open Championship has started and picks are closed.",
+            "The pool is locked — the US Open has started and picks are closed.",
           );
         const name = document.getElementById("pickerName").value.trim();
         if (!name) return alert("Please enter your name.");
@@ -1745,13 +1737,13 @@
         const margin = parseInt(marginVal);
         if (!marginVal || isNaN(margin) || margin < 1)
           return alert(
-            "Please enter the predicted winning margin (strokes, e.g. 3).",
+            "Please enter the predicted winning margin (strokes, e.g. 2).",
           );
         const lowRound = parseInt(
           document.getElementById("pick-lowround").value,
         );
         if (!document.getElementById("pick-lowround").value || isNaN(lowRound))
-          return alert("Please enter the lowest round score (e.g. 63).");
+          return alert("Please enter the lowest round score (e.g. 65).");
         const places = [];
         for (let i = 0; i < 11; i++) {
           const v = combos[`place${i}`].getValue();
@@ -1808,32 +1800,17 @@
         btn.innerHTML = '<span class="spinner"></span>Saving…';
 
         try {
-          if (isConfigured()) {
-            const res = await api("saveEntry", { entry });
-            if (res.ok) {
-              await loadAll();
-              alert(
-                `✅ ${res.updated ? "Picks updated" : "Picks submitted"} for ${name}!`,
-              );
-            } else {
-              alert("Error saving picks: " + (res.error || "Unknown error"));
-            }
-          } else {
-            const idx = entries.findIndex(
-              (e) => e.name.toLowerCase() === name.toLowerCase(),
-            );
-            idx >= 0 ? (entries[idx] = entry) : entries.push(entry);
-            alert(
-              `✅ Picks saved for ${name}! (local only — configure SCRIPT_URL to share)`,
-            );
-          }
-        } catch (e) {
-          alert("Error saving picks. Check your connection and try again.");
+          const res = await api('saveEntry', { entry });
+          if (!res.ok) return alert('Error saving picks: ' + (res.error || 'Unknown error')); // keep the form filled in
+          await loadAll();
+          alert(`✅ ${res.updated ? 'Picks updated' : 'Picks submitted'} for ${name}!`);
+          clearForm();
+        } catch(e) {
+          alert('Error saving picks. Check your connection and try again.');
         } finally {
           btn.disabled = false;
-          btn.innerHTML = "⛳ Submit My Picks";
+          btn.innerHTML = '⛳ Submit My Picks';
         }
-        clearForm();
       }
 
       function clearForm() {
@@ -1855,14 +1832,15 @@
         const rest = pool.slice(1, 12);
         combos["winner"].setValue(winner);
         rest.forEach((p, i) => combos[`place${i}`].setValue(p));
-        // The Open: links golf, variable conditions, -10 to -20 possible
-        const score = -(Math.floor(Math.random() * 11) + 10);
+        // US Open: traditionally tough, winners often -4 to -12 vs par
+        const score = -(Math.floor(Math.random() * 9) + 4);
         document.getElementById("pick-score").value = score;
-        const margins = [1, 1, 1, 2, 2, 2, 2, 3, 3, 3, 4, 4, 5, 6, 7, 8];
+        const margins = [1, 1, 1, 2, 2, 2, 3, 3, 4, 5];
         document.getElementById("pick-margin").value =
           margins[Math.floor(Math.random() * margins.length)];
+        // US Open low rounds tend to be a bit higher than other majors
         document.getElementById("pick-lowround").value =
-          Math.floor(Math.random() * 7) + 62;
+          Math.floor(Math.random() * 6) + 63;
       }
 
       async function loadExistingPicks() {
@@ -1874,12 +1852,10 @@
           msg.textContent = "Please enter your name.";
           return;
         }
-        if (isConfigured()) {
-          msg.style.display = "";
-          msg.style.color = "var(--text-mid)";
-          msg.textContent = "Looking up picks…";
-          await loadAll();
-        }
+        msg.style.display = "";
+        msg.style.color = "var(--text-mid)";
+        msg.textContent = "Looking up picks…";
+        await loadAll();
         const entry = entries.find(
           (e) => e.name.toLowerCase() === name.toLowerCase(),
         );
@@ -1890,7 +1866,6 @@
           return;
         }
         document.getElementById("pickerName").value = entry.name;
-        document.getElementById("pickerEmail").value = entry.email || "";
         document.getElementById("pick-score").value = entry.score;
         document.getElementById("pick-margin").value = entry.margin || "";
         document.getElementById("pick-lowround").value = entry.lowRound;
@@ -1898,7 +1873,7 @@
         entry.places.forEach((p, i) => combos[`place${i}`].setValue(p));
         msg.style.display = "";
         msg.style.color = "var(--correct)";
-        msg.textContent = `✅ Picks loaded for ${entry.name}. Make your changes and click Submit.`;
+        msg.textContent = `✅ Picks loaded for ${entry.name}. Enter the same email as before, make your changes and click Submit.`;
         document
           .getElementById("pickerName")
           .scrollIntoView({ behavior: "smooth", block: "center" });
@@ -1984,11 +1959,11 @@
           const pending = (entries.length - paidCount) * 10;
           const potBar =
             entries.length > 0
-              ? `<div style="padding:12px 20px;background:linear-gradient(135deg,#012169,#011d80);border-bottom:2px solid var(--gold);display:flex;gap:10px;flex-wrap:wrap;align-items:center;">
-      <span style="color:rgba(255,255,255,0.6);font-size:0.9rem;">💰 Current Pool: <strong style="color:var(--gold-light);">$${pot}</strong></span>
-      <span style="background:rgba(201,168,76,0.18);border:1px solid rgba(201,168,76,0.35);border-radius:6px;padding:3px 10px;font-size:0.9rem;color:var(--gold-light);">🥇 $${Math.floor(pot * 0.7)}</span>
-      <span style="background:rgba(201,168,76,0.18);border:1px solid rgba(201,168,76,0.35);border-radius:6px;padding:3px 10px;font-size:0.9rem;color:var(--gold-light);">🥈 $${Math.floor(pot * 0.2)}</span>
-      <span style="background:rgba(201,168,76,0.18);border:1px solid rgba(201,168,76,0.35);border-radius:6px;padding:3px 10px;font-size:0.9rem;color:var(--gold-light);">🥉 $${Math.floor(pot * 0.1)}</span>
+              ? `<div style="padding:12px 20px;background:linear-gradient(135deg,#001a4d,#002266);border-bottom:2px solid var(--gold);display:flex;gap:10px;flex-wrap:wrap;align-items:center;">
+      <span style="color:rgba(255,255,255,0.6);font-size:0.9rem;">💰 Current Pool: <strong style="color:#ffffff;">$${pot}</strong></span>
+      <span style="background:rgba(191,10,48,0.18);border:1px solid rgba(191,10,48,0.35);border-radius:6px;padding:3px 10px;font-size:0.9rem;color:#ffffff;">🥇 $${Math.floor(pot * 0.7)}</span>
+      <span style="background:rgba(191,10,48,0.18);border:1px solid rgba(191,10,48,0.35);border-radius:6px;padding:3px 10px;font-size:0.9rem;color:#ffffff;">🥈 $${Math.floor(pot * 0.2)}</span>
+      <span style="background:rgba(191,10,48,0.18);border:1px solid rgba(191,10,48,0.35);border-radius:6px;padding:3px 10px;font-size:0.9rem;color:#ffffff;">🥉 $${Math.floor(pot * 0.1)}</span>
     </div>`
               : "";
           const paidEntries = entries.filter((e) => e.paid);
@@ -2059,44 +2034,23 @@
               : a.marginDiff - b.marginDiff,
           );
 
-        const prizeBar = `<div style="display:flex;gap:10px;flex-wrap:wrap;padding:14px 20px;background:linear-gradient(135deg,#012169,#011d80);border-bottom:2px solid var(--gold);">
-    <span style="color:rgba(255,255,255,0.6);font-size:0.9rem;align-self:center;">💰 Prize Pool: <strong style="color:var(--gold-light);">$${pot}</strong></span>
-    ${prizes.map((p, i) => `<span style="background:rgba(201,168,76,0.18);border:1px solid rgba(201,168,76,0.35);border-radius:6px;padding:4px 12px;font-size:0.9rem;color:var(--gold-light);font-weight:600;">${medals[i]} $${p}</span>`).join("")}
+        const prizeBar = `<div style="display:flex;gap:10px;flex-wrap:wrap;padding:14px 20px;background:linear-gradient(135deg,#001a4d,#002266);border-bottom:2px solid var(--gold);">
+    <span style="color:rgba(255,255,255,0.6);font-size:0.9rem;align-self:center;">💰 Prize Pool: <strong style="color:#ffffff;">$${pot}</strong></span>
+    ${prizes.map((p, i) => `<span style="background:rgba(191,10,48,0.18);border:1px solid rgba(191,10,48,0.35);border-radius:6px;padding:4px 12px;font-size:0.9rem;color:#ffffff;font-weight:600;">${medals[i]} $${p}</span>`).join("")}
   </div>`;
         const paidScored = scored.filter((s) => s.paid);
         const unpaidScored = scored.filter((s) => !s.paid);
-
-        // Assign ranks and split prizes across tied entries
-        const rankedPaid = (() => {
-          const out = [];
-          let pos = 0;
-          while (pos < paidScored.length) {
-            let end = pos + 1;
-            while (end < paidScored.length &&
-                   paidScored[end].total === paidScored[pos].total &&
-                   paidScored[end].marginDiff === paidScored[pos].marginDiff) end++;
-            const rank = pos + 1;
-            const blockSize = end - pos;
-            let pool = 0;
-            for (let k = pos; k < end; k++) pool += (prizes[k] || 0);
-            const split = Math.round(pool / blockSize);
-            for (let k = pos; k < end; k++) out.push({ ...paidScored[k], rank, prize: split });
-            pos = end;
-          }
-          return out;
-        })();
-
-        const paidRows = rankedPaid.map(s => {
-          const medal = medals[s.rank - 1] || s.rank;
-          const rowCls = s.rank <= 3 ? 'r' + s.rank : '';
-          const prizeHtml = s.prize > 0 ? ` <span style="font-size:0.85rem;color:var(--gold);font-weight:700;margin-left:6px;">$${s.prize}</span>` : '';
-          return `<div class="lb-row ${rowCls}">
-      <div class="lb-rank">${medal}</div>
-      <div class="lb-name">${esc(s.name)}${prizeHtml} <span style="background:#e8f5ee;border:1px solid #b7d9c4;border-radius:5px;padding:2px 8px;font-size:0.75rem;color:var(--correct);font-weight:700;margin-left:6px;">✓ PAID</span></div>
+        const paidRows = paidScored
+          .map(
+            (s, i) =>
+              `<div class="lb-row ${i < 3 ? "r" + (i + 1) : ""}">
+      <div class="lb-rank">${medals[i] || i + 1}</div>
+      <div class="lb-name">${esc(s.name)}${i < 3 ? ` <span style="font-size:0.85rem;color:var(--gold);font-weight:700;margin-left:6px;">$${prizes[i] || 0}</span>` : ""} <span style="background:#e8f5ee;border:1px solid #b7d9c4;border-radius:5px;padding:2px 8px;font-size:0.75rem;color:var(--correct);font-weight:700;margin-left:6px;">✓ PAID</span></div>
       <div class="lb-pts">${s.total}</div>
       <div class="lb-breakdown">W:${s.w} · S:${s.s} · R:${s.r} · Pos:${s.p}${results.margin != null ? " · Margin off:" + s.marginDiff : ""}</div>
-    </div>`;
-        }).join("");
+    </div>`,
+          )
+          .join("");
         const unpaidSection = unpaidScored.length
           ? `
     <div style="padding:10px 20px;background:#3d1a1a;border-top:2px solid #8b2020;display:flex;align-items:center;gap:10px;">
@@ -2124,20 +2078,11 @@
         renderPlayerChips();
         buildResultForm();
         renderAdminEntries();
-        showSetupBanner("setupBannerAdmin");
       }
 
       async function toggleLock() {
-        locked = !locked;
-        renderLockStatus();
-        applyLockToForm();
-        if (isConfigured()) {
-          try {
-            await api("setLocked", { locked });
-          } catch (e) {
-            console.error(e);
-          }
-        }
+        try { await api('setLocked', { locked: !locked }); } catch(e) { console.error(e); }
+        await loadAll();
       }
 
       function renderLockStatus() {
@@ -2177,40 +2122,22 @@
       }
 
       async function addPlayer() {
-        const inp = document.getElementById("newPlayerInput");
+        const inp = document.getElementById('newPlayerInput');
         const v = inp.value.trim();
-        if (!v || players.includes(v)) {
-          inp.value = "";
-          return;
-        }
-        players.push(v);
-        players.sort();
-        inp.value = "";
-        renderPlayerChips();
-        if (isConfigured()) {
-          try {
-            await api("setPlayers", { players });
-          } catch (e) {}
-        }
+        inp.value = '';
+        if (!v || players.includes(v)) return;
+        await savePlayers([...players, v].sort());
       }
       async function removePlayer(i) {
-        players.splice(i, 1);
-        renderPlayerChips();
-        if (isConfigured()) {
-          try {
-            await api("setPlayers", { players });
-          } catch (e) {}
-        }
+        await savePlayers(players.filter((_, n) => n !== i));
       }
       async function resetPlayers() {
-        if (!confirm("Reset to default Open Championship field?")) return;
-        players = [...DEFAULT_PLAYERS];
+        if (!confirm('Reset to the default field?')) return;
+        await savePlayers([...DEFAULT_PLAYERS]);
+      }
+      async function savePlayers(list) {
+        try { await api('setPlayers', { players: list }); players = list; } catch(e) { console.error(e); }
         renderPlayerChips();
-        if (isConfigured()) {
-          try {
-            await api("setPlayers", { players });
-          } catch (e) {}
-        }
       }
 
       async function saveResults() {
@@ -2238,32 +2165,23 @@
             return alert(`Please enter ${PLACE_LABELS[i]} place result.`);
           places.push(vals);
         }
-        results = {
+        const saved = {
           winner,
           score: parseInt(scoreVal),
           margin,
           lowRound,
           places,
         };
-        if (isConfigured()) {
-          try {
-            await api("setResults", { results });
-          } catch (e) {
-            console.error(e);
-          }
-        }
-        alert("✅ Results saved! Leaderboard updated.");
+        try { await api('setResults', { results: saved }); } catch(e) { return; }
+        results = saved;
+        alert('✅ Results saved! Leaderboard updated.');
       }
 
       async function clearResults() {
-        if (!confirm("Clear all results? Leaderboard will go blank.")) return;
+        if (!confirm('Clear all results? Leaderboard will go blank.')) return;
+        try { await api('setResults', { results: null }); } catch(e) { return; }
         results = null;
-        if (isConfigured()) {
-          try {
-            await api("setResults", { results: null });
-          } catch (e) {}
-        }
-        buildResultForm();
+        buildResultForm(); // rebuilds clean since results is now null
       }
 
       function renderAdminEntries() {
@@ -2296,52 +2214,20 @@
       }
 
       async function togglePaid(i, paid) {
-        entries[i].paid = paid;
-        const row = document.getElementById("adminEntriesBody").rows[i];
-        if (row) {
-          const span = row.querySelector("td:nth-child(4) span");
-          if (span) {
-            span.textContent = paid ? "✓ Paid" : "Unpaid";
-            span.style.color = paid ? "var(--correct)" : "var(--text-light)";
-          }
-        }
-        if (isConfigured()) {
-          try {
-            await api("setPaid", { name: entries[i].name, paid });
-          } catch (e) {
-            console.error(e);
-          }
-        }
+        try { await api('setPaid', { name: entries[i].name, paid }); entries[i].paid = paid; } catch(e) { console.error(e); }
+        renderAdminEntries();
       }
 
       async function removeEntry(i) {
         const name = entries[i].name;
         if (!confirm(`Remove entry for "${name}"?`)) return;
-        if (isConfigured()) {
-          try {
-            await api("deleteEntry", { name });
-            await loadAll();
-          } catch (e) {
-            console.error(e);
-          }
-        } else {
-          entries.splice(i, 1);
-        }
+        try { await api('deleteEntry', { name }); await loadAll(); } catch(e) { console.error(e); }
         renderAdminEntries();
       }
 
       async function clearAllEntries() {
-        if (!confirm("Delete ALL entries? This cannot be undone.")) return;
-        if (isConfigured()) {
-          try {
-            await api("clearEntries");
-            await loadAll();
-          } catch (e) {
-            console.error(e);
-          }
-        } else {
-          entries = [];
-        }
+        if (!confirm('Delete ALL entries? This cannot be undone.')) return;
+        try { await api('clearEntries'); await loadAll(); } catch(e) { console.error(e); }
         renderAdminEntries();
       }
 
@@ -2413,33 +2299,38 @@
         });
         const a = document.createElement("a");
         a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv" }));
-        a.download = "the-open-pickem-2026.csv";
+        a.download = "us-open-pickem-2026.csv";
         a.click();
       }
 
       // ── ADMIN GATE ──
-      function requestAdmin(tab) {
-        if (adminUnlocked) {
-          showPanel("admin", tab);
+      async function requestAdmin(tab) {
+        if (!adminUnlocked && await adminSignedIn()) {
+          adminUnlocked = true;
+          await loadAll();
+        }
+        if (adminUnlocked) { showPanel('admin', tab); return; }
+        pendingAdminTab = tab;
+        document.getElementById('adminModalBg').style.display = 'flex';
+        document.getElementById('adminPwInput').value = '';
+        document.getElementById('adminPwError').style.display = 'none';
+        setTimeout(() => document.getElementById('adminPwInput').focus(), 80);
+      }
+      async function checkAdminPw() {
+        const input = document.getElementById('adminPwInput');
+        const error = await adminSignIn(input.value);
+        input.value = '';
+        if (error) {
+          const el = document.getElementById('adminPwError');
+          el.textContent = error;
+          el.style.display = '';
+          input.focus();
           return;
         }
-        pendingAdminTab = tab;
-        document.getElementById("adminModalBg").style.display = "flex";
-        document.getElementById("adminPwInput").value = "";
-        document.getElementById("adminPwError").style.display = "none";
-        setTimeout(() => document.getElementById("adminPwInput").focus(), 80);
-      }
-      function checkAdminPw() {
-        const val = document.getElementById("adminPwInput").value;
-        if (val === ADMIN_PASSWORD) {
-          adminUnlocked = true;
-          closeAdminModal();
-          if (pendingAdminTab) showPanel("admin", pendingAdminTab);
-        } else {
-          document.getElementById("adminPwError").style.display = "";
-          document.getElementById("adminPwInput").value = "";
-          document.getElementById("adminPwInput").focus();
-        }
+        adminUnlocked = true;
+        await loadAll(); // now includes email addresses
+        closeAdminModal();
+        if (pendingAdminTab) showPanel('admin', pendingAdminTab);
       }
       function closeAdminModal() {
         document.getElementById("adminModalBg").style.display = "none";
@@ -2479,21 +2370,25 @@
         });
 
       buildPickForm();
-      showSetupBanner("setupBannerPicks");
       applyLockToForm();
-      const isAdminMode = new URLSearchParams(window.location.search).has("admin");
+      const isAdminMode = new URLSearchParams(window.location.search).has(
+        "admin",
+      );
       if (isAdminMode) {
         document.getElementById("adminTab").style.display = "";
         const al = document.getElementById("majorsAdminLink");
-        if (al) { al.classList.add("active"); al.style.opacity = "1"; }
+        if (al) {
+          al.classList.add("active");
+          al.style.opacity = "1";
+        }
       }
 
       function updateCountdown() {
         const el = document.getElementById("tournamentCountdown");
         if (!el) return;
         const now = new Date();
-        const start = new Date("2026-07-16T00:00:00");
-        const end = new Date("2026-07-19T23:59:59");
+        const start = new Date("2026-06-18T00:00:00");
+        const end = new Date("2026-06-21T23:59:59");
         if (now < start) {
           const days = Math.ceil((start - now) / (1000 * 60 * 60 * 24));
           el.innerHTML =
@@ -2502,14 +2397,14 @@
               : `<span style="color:#ff4444">${days}</span> days to go`;
         } else if (now <= end) {
           const day = Math.floor((now - start) / (1000 * 60 * 60 * 24)) + 1;
-          el.innerHTML = `Day <span style="color:#ff4444">${day}</span> of The Open`;
+          el.innerHTML = `Day <span style="color:#ff4444">${day}</span> of the US Open`;
         } else {
           el.textContent = "Tournament complete";
         }
       }
       updateCountdown();
 
-      const tournamentOver = new Date() > new Date("2026-07-19T23:59:59");
+      const tournamentOver = new Date() > new Date("2026-06-21T23:59:59");
       if (tournamentOver) {
         document.getElementById("tab-picks").style.display = "none";
         document.getElementById("panel-picks").classList.remove("active");

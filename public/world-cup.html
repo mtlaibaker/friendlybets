@@ -208,10 +208,10 @@ body { font-family: 'Source Sans 3', sans-serif; background: var(--bg); color: v
 <body>
 
 <div class="majors-nav">
-  <div style="width:80px"></div>
+  <div style="width:80px"><a href="index.html" class="majors-link">Home</a></div>
   <div class="majors-center">
     <span class="majors-nav-label">2026</span>
-    <a href="index.html" class="majors-link">The Masters</a>
+    <a href="masters.html" class="majors-link">The Masters</a>
     <span class="majors-sep">·</span>
     <a href="pga-championship.html" class="majors-link">PGA Championship</a>
     <span class="majors-sep">·</span>
@@ -258,7 +258,7 @@ body { font-family: 'Source Sans 3', sans-serif; background: var(--bg); color: v
           <input type="text" id="inputName" placeholder="First Last">
         </div>
         <div class="form-group">
-          <label for="inputEmail">Email (optional)</label>
+          <label for="inputEmail">Email</label>
           <input type="email" id="inputEmail" placeholder="you@example.com">
         </div>
       </div>
@@ -393,9 +393,9 @@ body { font-family: 'Source Sans 3', sans-serif; background: var(--bg); color: v
   </div>
 </div>
 
+<script src="pool-api.js"></script>
 <script>
-const SCRIPT_URL     = 'https://script.google.com/macros/s/AKfycbzoSUbLS9rIZ0Mk55lGDdBf8V6evwmpXvtcsJYAt779-GGQT6ENu-FvFzfGtYmeNP2QUQ/exec';
-const ADMIN_PASSWORD = 'worldcup2026';
+const POOL = 'world-cup-2026';
 
 // ── Bracket structure ──────────────────────────────────────────
 // Matches 1-16:  Round of 32   (teams from group stage, set by admin)
@@ -488,14 +488,11 @@ let pendingAdminTab = null;
 const isAdminMode = new URLSearchParams(window.location.search).has('admin');
 
 // ── API ────────────────────────────────────────────────────────
-function api(body) {
-  return fetch(SCRIPT_URL, { method:'POST', body:JSON.stringify(body) })
-    .then(r => r.json())
-    .catch(err => { console.error('API error:', err); throw err; });
+function api({ action, ...data }) {
+  return poolApi(POOL, action, data);
 }
 function loadAll() {
-  return fetch(SCRIPT_URL + '?action=get')
-    .then(r => r.json())
+  return poolApi(POOL, 'get')
     .then(d => {
       entries = d.entries || [];
       results = d.results || {};
@@ -698,9 +695,9 @@ function renderEntries() {
     const sf2 = picks[30] || '';
     const finalist = champion === sf1 ? sf2 : sf1;
     return `<tr>
-      <td><strong>${e.name}</strong></td>
-      <td>${champion}</td>
-      <td>${finalist || '—'}</td>
+      <td><strong>${esc(e.name)}</strong></td>
+      <td>${esc(champion)}</td>
+      <td>${esc(finalist || '—')}</td>
       <td style="color:var(--text-muted);font-size:0.82rem">${fmtTs(e.ts)}</td>
     </tr>`;
   }).join('');
@@ -750,9 +747,9 @@ function renderLeaderboard() {
     row.innerHTML = `
       <div class="lb-rank ${rankCls}">${rankSym}</div>
       <div class="lb-name">
-        ${e.name}
+        ${esc(e.name)}
         <span class="lb-paid ${e.paid?'yes':'no'}">${e.paid?'✓ PAID':'UNPAID'}</span>
-        <div class="lb-detail">${bdStr} · Champion: ${e.champion}</div>
+        <div class="lb-detail">${bdStr} · Champion: ${esc(e.champion)}</div>
       </div>
       ${prize ? `<div class="lb-prize">${prize}</div>` : ''}
       <div class="lb-score">${e.score} <span style="font-size:0.72rem;color:var(--text-muted)">pts</span></div>
@@ -794,13 +791,13 @@ function buildPickDetail(entry) {
       const correct  = pick === winner;
       const pts      = correct ? r.points : 0;
       const pickHtml = pick
-        ? `<span class="${correct ? 'tt-correct' : 'tt-wrong'}">${pick}</span>`
+        ? `<span class="${correct ? 'tt-correct' : 'tt-wrong'}">${esc(pick)}</span>`
         : `<span class="tt-no-pick">no pick</span>`;
       const ptsHtml  = pts > 0 ? `<span class="tt-pts">+${pts}</span>` : `<span class="tt-zero">0</span>`;
       rows += `<tr>
-        <td style="color:var(--text-muted);font-size:0.75rem;white-space:nowrap">${tA} vs ${tB}</td>
+        <td style="color:var(--text-muted);font-size:0.75rem;white-space:nowrap">${esc(tA)} vs ${esc(tB)}</td>
         <td>${pickHtml}</td>
-        <td style="font-weight:700">${winner}</td>
+        <td style="font-weight:700">${esc(winner)}</td>
         <td style="text-align:right">${ptsHtml}</td>
       </tr>`;
     });
@@ -827,7 +824,7 @@ function buildPickBracketView(entry) {
     if (!team || team === 'TBD') return `<div class="bk-hover-team tbd">TBD</div>`;
     let cls = '';
     if (pick === team) cls = winner ? (winner === team ? 'correct' : 'wrong') : 'picked';
-    return `<div class="bk-hover-team ${cls}">${team}</div>`;
+    return `<div class="bk-hover-team ${cls}">${esc(team)}</div>`;
   }
 
   const cols = ROUNDS.map(round => {
@@ -843,7 +840,7 @@ function buildPickBracketView(entry) {
     return `<div class="bk-hover-col"><div class="bk-hover-col-hdr">${round.label}</div>${matches}</div>`;
   }).join('');
 
-  return `<div class="bk-hover-header">${entry.name} &mdash; ${entry.score} pts</div><div class="bk-hover-cols">${cols}</div>`;
+  return `<div class="bk-hover-header">${esc(entry.name)} &mdash; ${entry.score} pts</div><div class="bk-hover-cols">${cols}</div>`;
 }
 
 let lbHoverHideTimer = null;
@@ -956,8 +953,8 @@ function renderAdminResultGrid() {
         div.innerHTML = `<label>${matchLabel(mid)}</label>
           <select id="res${mid}">
             <option value="">— no result —</option>
-            ${tA ? `<option value="${tA}" ${cur===tA?'selected':''}>${tA}</option>` : ''}
-            ${tB ? `<option value="${tB}" ${cur===tB?'selected':''}>${tB}</option>` : ''}
+            ${tA ? `<option value="${esc(tA)}" ${cur===tA?'selected':''}>${esc(tA)}</option>` : ''}
+            ${tB ? `<option value="${esc(tB)}" ${cur===tB?'selected':''}>${esc(tB)}</option>` : ''}
           </select>`;
         group.appendChild(div);
       });
@@ -970,17 +967,15 @@ function renderAdminResultGrid() {
 function renderAdminEntries() {
   const el = document.getElementById('adminEntriesList');
   if (!entries.length) { el.innerHTML = '<p style="color:var(--text-muted)">No entries.</p>'; return; }
-  el.innerHTML = entries.map(e => {
-    const safeName = e.name.replace(/'/g, "\\'").replace(/"/g, '&quot;');
-    const cbId = 'pd_' + e.name.replace(/\W/g,'_');
+  el.innerHTML = entries.map((e, i) => {
     return `<div class="paid-row">
-      <strong style="flex:1;min-width:130px">${e.name}</strong>
-      <span style="color:var(--text-muted);font-size:0.82rem;flex:1">${e.email||'—'}</span>
+      <strong style="flex:1;min-width:130px">${esc(e.name)}</strong>
+      <span style="color:var(--text-muted);font-size:0.82rem;flex:1">${esc(e.email||'—')}</span>
       <label style="display:flex;align-items:center;gap:5px;font-size:0.82rem">
-        <input type="checkbox" id="${cbId}" ${e.paid?'checked':''} onchange="togglePaid('${safeName}',this.checked)">
+        <input type="checkbox" ${e.paid?'checked':''} onchange="togglePaid(${i}, this.checked)">
         Paid
       </label>
-      <button class="btn btn-danger btn-sm" onclick="removeEntry('${safeName}')">Delete</button>
+      <button class="btn btn-danger btn-sm" onclick="removeEntry(${i})">Delete</button>
     </div>`;
   }).join('');
 }
@@ -1002,6 +997,7 @@ function submitPicks() {
   const name  = document.getElementById('inputName').value.trim();
   const email = document.getElementById('inputEmail').value.trim();
   if (!name) { alert('Please enter your name.'); return; }
+  if (!email.includes('@')) { alert('Please enter your email address. You need it to change your picks later.'); return; }
   if (locked) { alert('The pool is locked — picks are closed.'); return; }
   const btn = document.getElementById('btnSubmit');
   btn.disabled = true; btn.textContent = 'Submitting…';
@@ -1022,12 +1018,11 @@ function loadEntry() {
   if (!name) { alert('Enter your name first.'); return; }
   const e = entries.find(e => e.name.toLowerCase() === name.toLowerCase());
   if (!e) { alert('No entry found for that name.'); return; }
-  document.getElementById('inputEmail').value = e.email || '';
   // Keys come back as strings from JSON — convert to numbers
   myPicks = {};
   for (const [k,v] of Object.entries(e.picks || {})) myPicks[Number(k)] = v;
   renderPickBracket();
-  document.getElementById('submitMsg').textContent = '✓ Bracket loaded — edit and resubmit to update.';
+  document.getElementById('submitMsg').textContent = '✓ Bracket loaded — enter the same email as before, then edit and resubmit.';
 }
 
 // ── Admin actions ──────────────────────────────────────────────
@@ -1042,10 +1037,9 @@ function saveBracket() {
   renderAdminResultGrid();
   api({ action:'setBracket', bracket:b })
     .then(res => {
-      if (res.ok) alert('Bracket saved!');
-      else alert('Error: ' + res.error);
+      alert('Bracket saved!');
     })
-    .catch(() => alert('Network error — check your SCRIPT_URL configuration.'));
+    .catch(() => {}); // poolApi has already shown the error
 }
 
 function saveResults() {
@@ -1057,9 +1051,8 @@ function saveResults() {
   api({ action:'setResults', results:r })
     .then(res => {
       if (res.ok) { results = r; renderLeaderboard(); renderAdminResultGrid(); alert('Results saved!'); }
-      else alert('Error: ' + res.error);
     })
-    .catch(() => alert('Network error — results were NOT saved. Please try again.'));
+    .catch(() => {}); // poolApi has already shown the error
 }
 
 function clearResults() {
@@ -1067,39 +1060,45 @@ function clearResults() {
   api({ action:'setResults', results:{} })
     .then(res => {
       if (res.ok) { results = {}; renderLeaderboard(); renderAdminResultGrid(); }
-      else alert('Error: ' + res.error);
     })
-    .catch(() => alert('Network error — results were NOT cleared. Please try again.'));
+    .catch(() => {}); // poolApi has already shown the error
 }
 
 function toggleLock() {
-  api({ action:'setLocked', locked:!locked }).then(res => {
-    if (res.ok) { locked = !locked; renderLockStatus(); renderPickBracket(); }
-  });
+  api({ action:'setLocked', locked:!locked })
+    .then(loadAll)
+    .then(() => { renderLockStatus(); renderPickBracket(); })
+    .catch(() => {});
 }
 
-function removeEntry(name) {
+function removeEntry(i) {
+  const { name } = entries[i];
   if (!confirm(`Delete ${name}'s bracket?`)) return;
-  api({ action:'deleteEntry', name }).then(res => {
-    if (res.ok) loadAll().then(() => { renderEntries(); renderLeaderboard(); renderAdminEntries(); });
-  });
+  api({ action:'deleteEntry', name })
+    .then(loadAll)
+    .then(() => { renderEntries(); renderLeaderboard(); renderAdminEntries(); })
+    .catch(() => {});
 }
 
 function clearAll() {
   if (!confirm('Delete ALL entries? This cannot be undone.')) return;
-  api({ action:'clearEntries' }).then(res => {
-    if (res.ok) loadAll().then(() => { renderEntries(); renderLeaderboard(); renderAdminEntries(); });
-  });
+  api({ action:'clearEntries' })
+    .then(loadAll)
+    .then(() => { renderEntries(); renderLeaderboard(); renderAdminEntries(); })
+    .catch(() => {});
 }
 
-function togglePaid(name, paid) {
-  api({ action:'setPaid', name, paid }).then(res => {
-    if (res.ok) { const e = entries.find(e => e.name===name); if (e) e.paid = paid; renderLeaderboard(); }
-  });
+function togglePaid(i, paid) {
+  const entry = entries[i];
+  api({ action:'setPaid', name:entry.name, paid })
+    .then(() => { entry.paid = paid; renderLeaderboard(); })
+    .catch(() => {})
+    .finally(renderAdminEntries);
 }
 
 // ── Admin modal ────────────────────────────────────────────────
-function requestAdmin(tab) {
+async function requestAdmin(tab) {
+  if (!adminUnlocked && await adminSignedIn()) return openAdmin(tab);
   if (adminUnlocked) { showPanel('panel-admin'); setActiveTab(tab); return; }
   pendingAdminTab = tab;
   document.getElementById('adminModal').classList.remove('hidden');
@@ -1107,17 +1106,23 @@ function requestAdmin(tab) {
   document.getElementById('adminPwError').style.display = 'none';
   setTimeout(() => document.getElementById('adminPwInput').focus(), 50);
 }
-function submitAdminPw() {
-  if (document.getElementById('adminPwInput').value === ADMIN_PASSWORD) {
-    adminUnlocked = true;
-    document.getElementById('adminModal').classList.add('hidden');
-    showPanel('panel-admin');
-    setActiveTab(pendingAdminTab || document.getElementById('tab-admin'));
-    pendingAdminTab = null;
-    renderAdminBracketGrid(); renderAdminResultGrid(); renderAdminEntries(); renderLockStatus();
-  } else {
-    document.getElementById('adminPwError').style.display = 'block';
-  }
+async function openAdmin(tab) {
+  adminUnlocked = true;
+  await loadAll(); // now includes email addresses
+  document.getElementById('adminModal').classList.add('hidden');
+  showPanel('panel-admin');
+  setActiveTab(tab || document.getElementById('tab-admin'));
+  pendingAdminTab = null;
+  renderAdminBracketGrid(); renderAdminResultGrid(); renderAdminEntries(); renderLockStatus();
+}
+async function submitAdminPw() {
+  const input = document.getElementById('adminPwInput');
+  const error = await adminSignIn(input.value);
+  input.value = '';
+  if (!error) return openAdmin(pendingAdminTab);
+  const el = document.getElementById('adminPwError');
+  el.textContent = error;
+  el.style.display = 'block';
 }
 
 // ── Nav helpers ────────────────────────────────────────────────
@@ -1131,6 +1136,7 @@ function setActiveTab(tab) {
 }
 
 // ── Helpers ────────────────────────────────────────────────────
+function esc(s) { return String(s ?? '').replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';'); }
 function fmtTs(ts) {
   if (!ts) return '—';
   try { return new Date(ts).toLocaleDateString('en-US',{month:'short',day:'numeric',hour:'2-digit',minute:'2-digit'}); }
