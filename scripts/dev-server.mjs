@@ -22,7 +22,7 @@ useMailer({ verify: async () => {}, close() {}, sendMail: async m => console.log
 const routes = {};
 for (const name of ['admin', 'email', 'pool', 'pools', 'users']) routes[`/api/${name}`] = (await import(`../api/${name}.js`)).default;
 const root = fileURLToPath(new URL('../public/', import.meta.url));
-const types = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css' };
+const types = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.png': 'image/png', '.ico': 'image/x-icon', '.webmanifest': 'application/manifest+json' };
 const port = process.env.PORT || 3000;
 
 http.createServer(async (req, res) => {

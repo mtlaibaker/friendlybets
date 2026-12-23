@@ -27,6 +27,8 @@ One theme for the whole site, in `public/theme.css`: soft blue, slate text and w
 
 An event changes two things: its `--accent` colour in `theme.css` and its picture (golf, soccer or football) in `site.js`. To add an event, add one line to each, using the start of its pool slug as the id, and put that id in the page's `<body data-event>`.
 
+The site icon is `public/icon.svg`. The PNG files and `favicon.ico` are drawn from it, so redraw them if it changes: `apple-touch-icon.png` has square corners because iPhones round them, and `icon-maskable-512.png` also has a smaller mark because Android crops it. Every page needs the same icon lines in its `<head>`.
+
 ## Settings
 
 See `.env.example`. `DATABASE_URL` and `ADMIN_PASSWORD` are required; the Gmail settings are optional and turn on emails to players (`lib/email.js`) and, for each submission, a notice to the organiser and a confirmation to the player (`lib/notify.js`). Set them for Production only, because Preview can share the live database. Never put passwords in `public/`: the repo is public.
