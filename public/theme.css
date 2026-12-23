@@ -51,10 +51,12 @@ main { padding-top:36px; padding-bottom:80px; }
 
 .tabs { background:var(--paper); border-bottom:1px solid var(--line); }
 .tabs .wrap { display:flex; gap:28px; overflow-x:auto; }
-.tabs button { background:none; border:0; padding:17px 0 14px; border-bottom:4px solid transparent; font-weight:500; color:var(--muted); cursor:pointer; white-space:nowrap; }
-.tabs button:hover { color:var(--ink); }
+.tabs button, .tabs a { background:none; border:0; padding:17px 0 14px; border-bottom:4px solid transparent; font-weight:500; color:var(--muted); cursor:pointer; white-space:nowrap; }
+.tabs button:hover, .tabs a:hover { color:var(--ink); }
+.tabs a { text-decoration:none; }
+.tabs button[hidden] + a { display:none; }
 .tabs button[aria-selected=true] { color:var(--ink); border-color:var(--brand); }
-.tabs button:focus-visible { outline-offset:-3px; }
+.tabs button:focus-visible, .tabs a:focus-visible { outline-offset:-3px; }
 
 /* Sections */
 .box { margin-bottom:44px; }

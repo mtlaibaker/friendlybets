@@ -2,25 +2,26 @@ import { requireAdmin } from '../lib/admin.js';
 import { query } from '../lib/db.js';
 import { senderAddress, sendEach } from '../lib/email.js';
 import { handler, json, readBody, HttpError } from '../lib/http.js';
+import { emailKey, savedName, usableEmail } from '../lib/people.js';
 
-const usable = email => /^[^\s@]+@[^\s@]+$/.test(email);
-
-// Everyone who entered each pool, once per email address.
+// Everyone who entered each pool, once per email address, under their saved name or else the names they typed.
 async function groups() {
   const pools = await query('SELECT id, slug, name FROM pools ORDER BY ends_at DESC, id DESC');
   const entries = await query('SELECT pool_id, name, email FROM entries ORDER BY id DESC');
+  const saved = new Map((await query('SELECT * FROM people')).map(p => [p.email, savedName(p)]));
   const group = rows => {
     const people = new Map();
     for (const { name, email } of rows) {
-      const address = email.trim(), key = address.toLowerCase();
-      if (!usable(address)) continue;
-      if (!people.has(key)) people.set(key, { email: address, names: [] });
+      const address = email.trim(), key = emailKey(address);
+      if (!usableEmail(address)) continue;
+      if (!people.has(key)) people.set(key, { email: address, names: saved.get(key) ? [saved.get(key)] : [] });
+      if (saved.get(key)) continue;
       const { names } = people.get(key);
       if (!names.some(n => n.toLowerCase() === name.toLowerCase())) names.push(name);
     }
     return {
       people: [...people.values()].sort((a, b) => a.names[0].localeCompare(b.names[0])),
-      noEmail: [...new Set(rows.filter(r => !usable(r.email.trim())).map(r => r.name))],
+      noEmail: [...new Set(rows.filter(r => !usableEmail(r.email.trim())).map(r => r.name))],
     };
   };
   return [

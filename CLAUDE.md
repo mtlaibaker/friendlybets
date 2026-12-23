@@ -42,6 +42,7 @@ See `.env.example`. `DATABASE_URL` and `ADMIN_PASSWORD` are required; the Gmail 
 - "All winners" on the home page (`allWinners` in `lib/standings.js`) treats entries as one person when the name or the email matches, because people type their names differently in each pool. The email is used on the server only.
 - Pool status comes from `opens_at`, `locks_at`, `ends_at` and `locked` (`poolStatus` in `lib/pools.js`). Finished pools never accept picks.
 - Escape everything typed by a participant with `esc()` before putting it in HTML.
+- A person is their email address (`lib/people.js`). The Users page keeps first name, last name and nickname in `people`, and a changed address is written to all of that person's entries. It never changes `entries.name`, because players need the same name and email to change their picks.
 
 ## NFL Scoring
 
@@ -71,3 +72,5 @@ Each season: enter the 14 teams and the opening and closing times on the page's 
 ## Admin
 
 Add `?admin` to a pool page and sign in. One sign-in covers every pool for 12 hours. Admins can lock the pool, edit the player roster or bracket, enter results, mark entries paid, and remove entries.
+
+`users.html` (with `api/users.js`) is the one admin page for everyone's names and email, across all pools. It is linked from the Users tab beside Admin and from the home page.
