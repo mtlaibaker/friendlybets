@@ -95,6 +95,10 @@ input[type=checkbox] { display:inline-block; width:20px; height:20px; min-height
 .hero .btn { background:#fff; border-color:#fff; color:var(--brand); font-size:1.08rem; padding:12px 24px; }
 .actions { display:flex; flex-wrap:wrap; gap:12px; margin-top:24px; }
 
+textarea { resize:vertical; }
+summary { cursor:pointer; color:var(--brand); font-weight:600; }
+#poolEmail .box > label, #poolEmail details { max-width:640px; }
+
 /* Leaderboards */
 .figures { display:flex; flex-wrap:wrap; gap:14px 44px; margin-bottom:22px; }
 .figures div { display:flex; flex-direction:column-reverse; }

@@ -118,6 +118,7 @@ document.getElementById('app').innerHTML = `
       <p class="muted" id="adminEntriesEmpty" hidden>No entries yet.</p>
       <div class="actions"><button class="btn danger" onclick="clearAllEntries()">Delete all entries</button></div>
     </div>
+    <div id="poolEmail"></div>
   </section>
 </main>
 <dialog class="small" id="adminModal" aria-labelledby="adminTitle"><form id="adminForm">
@@ -627,11 +628,13 @@ function exportCSV() {
 }
 
 // ── ADMIN GATE ──
+async function unlockAdmin() {
+  adminUnlocked = true;
+  await loadAll(); // now includes email addresses
+  drawPoolEmail($('poolEmail'), GOLF.pool);
+}
 async function requestAdmin() {
-  if (!adminUnlocked && await adminSignedIn()) {
-    adminUnlocked = true;
-    await loadAll();
-  }
+  if (!adminUnlocked && await adminSignedIn()) await unlockAdmin();
   if (adminUnlocked) return showPanel('admin');
   $('adminPwInput').value = $('adminPwError').textContent = '';
   $('adminModal').showModal();
@@ -642,8 +645,7 @@ $('adminForm').onsubmit = async event => {
   $('adminPwInput').value = '';
   $('adminPwError').textContent = error;
   if (error) return $('adminPwInput').focus();
-  adminUnlocked = true;
-  await loadAll(); // now includes email addresses
+  await unlockAdmin();
   $('adminModal').close();
   showPanel('admin');
 };

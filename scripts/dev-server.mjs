@@ -6,6 +6,7 @@ import { join, normalize, extname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { PGlite } from '@electric-sql/pglite';
 import { useQuery } from '../lib/db.js';
+import { useMailer } from '../lib/email.js';
 import { setupDatabase } from '../lib/setup.js';
 
 process.env.ADMIN_PASSWORD ||= 'local-admin-password';
@@ -13,8 +14,13 @@ const pg = new PGlite();
 useQuery(async (text, params) => (await pg.query(text, params)).rows);
 await setupDatabase();
 
+// Emails are printed here instead of being sent.
+process.env.GMAIL_USER = 'organiser@example.com';
+process.env.GMAIL_APP_PASSWORD = 'unused';
+useMailer({ verify: async () => {}, close() {}, sendMail: async m => console.log(`Email to ${m.to.address}: ${m.subject}\n${m.text}\n`) });
+
 const routes = {};
-for (const name of ['admin', 'pool', 'pools']) routes[`/api/${name}`] = (await import(`../api/${name}.js`)).default;
+for (const name of ['admin', 'email', 'pool', 'pools']) routes[`/api/${name}`] = (await import(`../api/${name}.js`)).default;
 const root = fileURLToPath(new URL('../public/', import.meta.url));
 const types = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css' };
 const port = process.env.PORT || 3000;
