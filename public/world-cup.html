@@ -4,398 +4,162 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>FIFA World Cup 2026 Pick'em</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,400..900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="theme.css">
 <style>
-:root {
-  --primary: #001f5b;
-  --primary-light: #1a3d8a;
-  --gold: #c8a830;
-  --gold-light: #e0c050;
-  --gold-pale: #fdf5e0;
-  --green: #1a7a3d;
-  --green-light: #27ae60;
-  --red: #c0392b;
-  --text: #1a1a2e;
-  --text-muted: #666;
-  --bg: #f0f4f8;
-  --border: #d0dae8;
-  --shadow: rgba(0,31,91,0.12);
-}
-* { box-sizing: border-box; margin: 0; padding: 0; }
-body { font-family: 'Source Sans 3', sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; font-size: 16px; }
+.bracket { display:flex; }
+.bk-round { flex:none; width:172px; }
+.bk-round-hdr { height:30px; text-align:center; font-weight:500; font-stretch:104%; font-size:0.88rem; white-space:nowrap; }
+.bk-match-wrap { display:flex; align-items:center; padding:3px 0; position:relative; }
+.bk-match { width:100%; border:1.5px solid var(--edge); border-radius:6px; overflow:hidden; background:var(--paper); }
+.bk-match-info { font-size:0.7rem; color:var(--muted); text-align:center; padding:1px 4px; background:var(--soft); }
+.bk-lock-badge { position:absolute; top:4px; right:7px; font-size:0.65rem; z-index:2; }
+.bk-team { display:block; width:100%; min-height:34px; padding:6px 10px; border:0; border-top:1px solid var(--line); background:transparent; text-align:left; font-size:0.85rem; font-weight:500; line-height:1.2; cursor:pointer; }
+.bk-team:hover:not(:disabled) { background:var(--brand-tint); }
+.bk-team:focus-visible { outline-offset:-3px; }
+.bk-team:disabled { cursor:default; color:inherit; }
+.bk-team.selected, .bk-team.selected:hover { background:var(--picked) !important; box-shadow:inset 4px 0 var(--brand); }
+.bk-team.tbd { color:var(--muted); font-weight:400; }
+.correct { background:var(--good-tint) !important; color:var(--good) !important; }
+.wrong { background:var(--bad-tint) !important; color:var(--bad) !important; text-decoration:line-through; }
+.bk-conn { flex:none; width:18px; padding-top:30px; --wire:2px solid var(--edge); }
+.bk-conn div { display:flex; flex-direction:column; justify-content:center; }
+.bk-conn div::before { content:''; height:50%; border:var(--wire); border-left:0; border-radius:0 5px 5px 0; }
+.bk-conn.flip div::before { border:var(--wire); border-right:0; border-radius:5px 0 0 5px; }
+.bk-conn.straight div::before { height:0; border-width:2px 0 0; border-radius:0; }
 
-/* NAV */
-.majors-nav { background: #0a0a0a; display: flex; align-items: center; padding: 6px 16px; }
-.majors-center { display: flex; align-items: center; gap: 4px; flex-wrap: wrap; justify-content: center; flex: 1; }
-.majors-nav-label { color: rgba(255,255,255,0.35); font-size: 0.75rem; letter-spacing: 0.14em; text-transform: uppercase; margin-right: 6px; font-family: 'Source Sans 3', sans-serif; }
-.majors-link { color: rgba(255,255,255,0.5); font-size: 0.82rem; font-weight: 600; text-decoration: none; padding: 4px 12px; border-radius: 4px; letter-spacing: 0.05em; font-family: 'Source Sans 3', sans-serif; transition: color 0.15s, background 0.15s; }
-.majors-link:hover { color: white; background: rgba(255,255,255,0.08); }
-.majors-link.active { color: var(--gold-light); background: rgba(200,168,48,0.18); pointer-events: none; }
-.majors-sep { color: rgba(255,255,255,0.18); font-size: 0.8rem; user-select: none; }
+.view-cols { display:flex; gap:14px; }
+#picksModal h3 { margin:28px 0 8px; }
+.view-col { display:flex; flex-direction:column; gap:6px; min-width:150px; flex:1; }
+.view-col-hdr { font-size:0.8rem; font-weight:500; color:var(--muted); }
+.view-match { border:1px solid var(--line); border-radius:5px; overflow:hidden; position:relative; }
+.view-team { padding:4px 28px 4px 8px; font-size:0.8rem; font-weight:500; white-space:nowrap; }
+.view-team + .view-team { border-top:1px solid var(--line); }
+.view-team.tbd { color:var(--muted); font-weight:400; }
+.view-team.picked { background:var(--brand-tint); }
+.view-pts { position:absolute; top:4px; right:6px; font-size:0.75rem; font-weight:500; color:var(--good); }
+.view-pts.zero, .tt-zero, .tt-no-pick { color:var(--muted); }
 
-/* HEADER */
-.site-header { background: linear-gradient(135deg, #001f5b 0%, #1a3d8a 60%, #0d2e7a 100%); color: white; text-align: center; padding: 32px 20px 28px; }
-.header-badge { display: inline-block; background: rgba(200,168,48,0.2); color: var(--gold-light); border: 1px solid rgba(200,168,48,0.3); padding: 4px 14px; border-radius: 20px; font-size: 0.8rem; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; margin-bottom: 12px; }
-.site-header h1 { font-size: clamp(1.8rem, 5vw, 2.8rem); font-weight: 900; letter-spacing: -0.02em; line-height: 1.1; }
-.site-header h1 span { color: var(--gold-light); }
-.site-header p { margin-top: 8px; color: rgba(255,255,255,0.65); font-size: 0.95rem; }
-.header-countdown { margin-top: 8px; font-size: 0.9rem; color: rgba(255,255,255,0.55); }
+.tt-rnd-hdr td { background:var(--soft); font-weight:500; }
+.tt-correct { color:var(--good); font-weight:500; }
+.tt-correct::before { content:'✓ '; }
+.tt-wrong { color:var(--bad); }
+.tt-wrong::before { content:'✗ '; }
+.tt-pts { color:var(--good); font-weight:500; }
 
-/* TABS */
-.tab-bar { background: white; display: flex; justify-content: center; border-bottom: 2px solid var(--border); overflow-x: auto; position: sticky; top: 0; z-index: 100; }
-.tab-btn { flex: none; padding: 14px 22px; font-size: 0.9rem; font-weight: 700; color: var(--text-muted); cursor: pointer; border: none; background: none; border-bottom: 3px solid transparent; margin-bottom: -2px; letter-spacing: 0.03em; font-family: 'Source Sans 3', sans-serif; white-space: nowrap; }
-.tab-btn:hover { color: var(--primary); }
-.tab-btn.active { color: var(--primary); border-bottom-color: var(--gold); }
-
-/* PANELS */
-.panel { display: none; max-width: 1300px; margin: 0 auto; padding: 24px 16px; }
-.panel.active { display: block; }
-
-/* CARDS */
-.card { background: white; border-radius: 12px; box-shadow: 0 2px 12px var(--shadow); margin-bottom: 20px; overflow: hidden; }
-.card-header { background: var(--primary); color: white; padding: 16px 20px; }
-.card-header h2 { font-size: 1.1rem; font-weight: 800; letter-spacing: 0.05em; text-transform: uppercase; }
-.card-header p { color: rgba(255,255,255,0.55); font-size: 0.9rem; margin-top: 2px; }
-.card-body { padding: 20px; }
-
-/* BRACKET */
-.bracket-container { overflow-x: auto; padding: 8px 0; }
-.bracket { display: flex; gap: 0; }
-.bk-round { display: flex; flex-direction: column; flex-shrink: 0; width: 168px; }
-.bk-round-hdr { text-align: center; font-size: 0.67rem; font-weight: 800; letter-spacing: 0.09em; text-transform: uppercase; color: var(--primary); padding: 4px 0 10px; height: 30px; white-space: nowrap; }
-.bk-match-wrap { display: flex; align-items: center; padding: 3px 5px; position: relative; }
-.bk-match { width: 100%; border: 1.5px solid var(--border); border-radius: 8px; overflow: hidden; background: white; box-shadow: 0 1px 3px rgba(0,0,0,0.06); }
-.bk-lock-badge { position: absolute; top: -5px; right: 1px; font-size: 0.7rem; background: white; border: 1px solid var(--border); border-radius: 50%; width: 18px; height: 18px; display: flex; align-items: center; justify-content: center; box-shadow: 0 1px 3px rgba(0,0,0,0.15); z-index: 2; }
-.bk-team { display: flex; align-items: center; padding: 8px 10px; cursor: pointer; font-size: 0.8rem; font-weight: 600; color: var(--text); transition: background 0.1s, color 0.1s; border: none; background: transparent; width: 100%; text-align: left; font-family: 'Source Sans 3', sans-serif; line-height: 1.2; min-height: 36px; }
-.bk-team:first-child { border-bottom: 1px solid var(--border); }
-.bk-team:hover:not(:disabled) { background: rgba(0,31,91,0.07); }
-.bk-team.selected { background: var(--primary); color: white; }
-.bk-team.correct { background: #d4edda; color: #155724; }
-.bk-team.wrong { background: #f8d7da; color: #721c24; text-decoration: line-through; opacity: 0.7; }
-.bk-team.tbd { color: var(--text-muted); font-style: italic; font-size: 0.72rem; cursor: default; }
-.bk-team:disabled { cursor: default; }
-.bk-match-info { font-size: 0.6rem; font-weight: 700; color: var(--text-muted); text-align: center; padding: 2px 4px; background: var(--bg); border-bottom: 1px solid var(--border); letter-spacing: 0.05em; text-transform: uppercase; }
-
-/* Bracket connectors */
-.bk-conn { flex-shrink: 0; width: 18px; display: flex; flex-direction: column; }
-.bk-conn-pair { display: flex; flex-direction: column; }
-.bk-conn-top { flex: 1; border-right: 2px solid #ccd0db; border-bottom: 2px solid #ccd0db; border-bottom-right-radius: 3px; }
-.bk-conn-bot { flex: 1; border-right: 2px solid #ccd0db; }
-.bk-conn-top-r { flex: 1; border-left: 2px solid #ccd0db; border-bottom: 2px solid #ccd0db; border-bottom-left-radius: 3px; }
-.bk-conn-bot-r { flex: 1; border-left: 2px solid #ccd0db; }
-
-/* FORM */
-.form-row { display: flex; gap: 12px; margin-bottom: 16px; flex-wrap: wrap; }
-.form-group { display: flex; flex-direction: column; gap: 6px; flex: 1; min-width: 200px; }
-.form-group label { font-weight: 700; font-size: 0.85rem; }
-.form-group input { padding: 10px 14px; border: 1.5px solid var(--border); border-radius: 8px; font-size: 0.95rem; font-family: 'Source Sans 3', sans-serif; outline: none; transition: border-color 0.15s; }
-.form-group input:focus { border-color: var(--primary); }
-
-/* BUTTONS */
-.btn { display: inline-flex; align-items: center; gap: 6px; padding: 11px 24px; border-radius: 8px; font-size: 0.95rem; font-weight: 700; cursor: pointer; border: none; font-family: 'Source Sans 3', sans-serif; transition: opacity 0.15s; }
-.btn:hover:not(:disabled) { opacity: 0.85; }
-.btn:disabled { opacity: 0.5; cursor: default; }
-.btn-primary { background: var(--primary); color: white; }
-.btn-gold { background: var(--gold); color: #1a1a2e; }
-.btn-danger { background: var(--red); color: white; }
-.btn-ghost { background: transparent; border: 1.5px solid var(--border); color: var(--text); }
-.btn-sm { padding: 6px 14px; font-size: 0.82rem; }
-
-/* BANNERS */
-.locked-banner { background: #fee2e2; border: 2px solid #ef4444; border-radius: 10px; padding: 16px 20px; text-align: center; margin-bottom: 16px; }
-.locked-banner strong { color: #dc2626; }
-.setup-banner { background: #fff3cd; border: 2px solid #f59e0b; border-radius: 10px; padding: 16px 20px; text-align: center; margin-bottom: 16px; }
-.setup-banner strong { color: #b45309; }
-
-/* ENTRIES TABLE */
-.entries-table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
-.entries-table th { background: var(--primary); color: white; padding: 10px 14px; text-align: left; font-weight: 700; font-size: 0.78rem; letter-spacing: 0.05em; text-transform: uppercase; }
-.entries-table td { padding: 10px 14px; border-bottom: 1px solid var(--border); vertical-align: top; }
-.entries-table tr:last-child td { border-bottom: none; }
-.entries-table tr:hover td { background: rgba(0,31,91,0.03); }
-
-/* LEADERBOARD */
-.lb-row { display: flex; align-items: center; gap: 12px; padding: 13px 16px; border-bottom: 1px solid var(--border); flex-wrap: wrap; }
-.lb-row:last-child { border-bottom: none; }
-.lb-rank { font-size: 1.1rem; font-weight: 900; color: var(--text-muted); min-width: 30px; }
-.lb-rank.gold { color: #b8860b; }
-.lb-rank.silver { color: #888; }
-.lb-name { flex: 1; font-weight: 700; font-size: 1rem; min-width: 120px; }
-.lb-prize { font-size: 0.85rem; color: var(--green-light); font-weight: 700; }
-.lb-score { font-size: 1.2rem; font-weight: 900; color: var(--primary); }
-.lb-paid { font-size: 0.72rem; font-weight: 800; padding: 2px 7px; border-radius: 20px; display: inline-block; margin-left: 6px; }
-.lb-paid.yes { background: #d4edda; color: #155724; }
-.lb-paid.no { background: #f8d7da; color: #721c24; }
-.lb-detail { font-size: 0.78rem; color: var(--text-muted); }
-
-/* ADMIN */
-.admin-section { margin-bottom: 28px; }
-.admin-section-title { font-size: 0.75rem; font-weight: 800; letter-spacing: 0.12em; text-transform: uppercase; color: var(--text-muted); margin-bottom: 12px; padding-bottom: 8px; border-bottom: 1px solid var(--border); }
-.bk-admin-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 10px; }
-.bk-admin-match { background: var(--bg); border: 1.5px solid var(--border); border-radius: 8px; padding: 10px 12px; }
-.bk-admin-match label { font-size: 0.72rem; font-weight: 700; color: var(--text-muted); display: block; margin-bottom: 6px; text-transform: uppercase; letter-spacing: 0.05em; }
-.bk-admin-match select { width: 100%; padding: 5px 8px; border: 1.5px solid var(--border); border-radius: 6px; font-size: 0.82rem; font-family: 'Source Sans 3', sans-serif; outline: none; margin-bottom: 4px; background: white; }
-.bk-admin-match select:focus { border-color: var(--primary); }
-.result-grid { }
-.result-round-hdr { font-size: 0.8rem; font-weight: 800; letter-spacing: 0.12em; text-transform: uppercase; color: white; background: var(--primary); padding: 6px 12px; border-radius: 6px; margin: 18px 0 10px; }
-.result-round-hdr:first-child { margin-top: 0; }
-.result-date-hdr { font-size: 0.72rem; font-weight: 700; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.08em; margin: 10px 0 6px; padding-left: 2px; border-left: 3px solid var(--gold); padding-left: 8px; }
-.result-date-group { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 10px; margin-bottom: 4px; }
-.result-item { background: var(--bg); border: 1.5px solid var(--border); border-radius: 8px; padding: 10px 12px; }
-.result-item label { font-size: 0.72rem; font-weight: 700; color: var(--text-muted); display: block; margin-bottom: 4px; text-transform: uppercase; letter-spacing: 0.04em; }
-.result-item select { width: 100%; padding: 6px 8px; border: 1.5px solid var(--border); border-radius: 6px; font-size: 0.82rem; font-family: 'Source Sans 3', sans-serif; outline: none; }
-.paid-row { display: flex; align-items: center; gap: 8px; padding: 9px 0; border-bottom: 1px solid var(--border); flex-wrap: wrap; }
-.paid-row:last-child { border-bottom: none; }
-
-/* MODAL */
-.modal-backdrop { position: fixed; inset: 0; background: rgba(0,0,0,0.6); display: flex; align-items: center; justify-content: center; z-index: 1000; }
-.modal { background: white; border-radius: 16px; padding: 32px; max-width: 360px; width: 90%; box-shadow: 0 20px 60px rgba(0,0,0,0.25); }
-.modal h2 { font-size: 1.2rem; font-weight: 800; margin-bottom: 16px; }
-.modal input { width: 100%; padding: 10px 14px; border: 1.5px solid var(--border); border-radius: 8px; font-size: 1rem; font-family: 'Source Sans 3', sans-serif; margin-bottom: 12px; outline: none; }
-.modal-btns { display: flex; gap: 8px; justify-content: flex-end; }
-.modal-err { color: var(--red); font-size: 0.85rem; margin-bottom: 8px; display: none; }
-
-.hidden { display: none !important; }
-
-/* PICKS DETAIL MODAL */
-.picks-modal-backdrop { position: fixed; inset: 0; background: rgba(0,0,0,0.55); display: flex; align-items: center; justify-content: center; z-index: 600; }
-.picks-modal { background: white; border-radius: 14px; width: 90%; max-width: 580px; max-height: 80vh; display: flex; flex-direction: column; box-shadow: 0 20px 60px rgba(0,0,0,0.3); overflow: hidden; }
-.picks-modal-header { background: var(--primary); color: white; padding: 14px 20px; display: flex; align-items: center; justify-content: space-between; flex-shrink: 0; }
-.picks-modal-header h3 { font-size: 1rem; font-weight: 800; margin: 0; }
-.picks-modal-close { background: none; border: none; color: white; font-size: 1.4rem; cursor: pointer; line-height: 1; padding: 0 4px; opacity: 0.8; }
-.picks-modal-close:hover { opacity: 1; }
-.picks-modal-body { overflow-y: auto; flex: 1; }
-.tt-table { width: 100%; border-collapse: collapse; font-size: 0.82rem; }
-.tt-table th { background: #f0f4f8; padding: 7px 14px; text-align: left; font-size: 0.68rem; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase; color: var(--text-muted); position: sticky; top: 0; }
-.tt-table td { padding: 8px 14px; border-bottom: 1px solid var(--border); vertical-align: middle; }
-.tt-table tr:last-child td { border-bottom: none; }
-.tt-rnd-hdr td { background: #eef1f7; font-weight: 800; font-size: 0.7rem; color: var(--primary); letter-spacing: 0.06em; text-transform: uppercase; padding: 6px 14px; }
-.tt-correct { color: #155724; font-weight: 700; }
-.tt-correct::before { content: '✓ '; }
-.tt-wrong { color: #721c24; font-weight: 700; }
-.tt-wrong::before { content: '✗ '; }
-.tt-no-pick { color: #aaa; font-style: italic; }
-.tt-pts { color: var(--green); font-weight: 800; }
-.tt-zero { color: #bbb; }
-.lb-row { cursor: pointer; }
-.lb-row:hover { background: rgba(0,31,91,0.04); }
-
-/* LEADERBOARD HOVER BRACKET POPUP */
-.bk-hover-popup { position: fixed; z-index: 550; background: white; border: 1.5px solid var(--border); border-radius: 12px; box-shadow: 0 10px 36px rgba(0,31,91,0.22); padding: 14px; max-width: 94vw; max-height: 80vh; overflow: auto; }
-.bk-hover-header { font-weight: 800; font-size: 0.9rem; color: var(--primary); margin-bottom: 10px; padding-bottom: 8px; border-bottom: 1px solid var(--border); white-space: nowrap; }
-.bk-hover-cols { display: flex; gap: 14px; }
-.bk-hover-col { display: flex; flex-direction: column; gap: 6px; min-width: 120px; flex-shrink: 0; }
-.bk-hover-col-hdr { font-size: 0.62rem; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase; color: var(--text-muted); text-align: center; margin-bottom: 2px; }
-.bk-hover-match { border: 1px solid var(--border); border-radius: 6px; overflow: hidden; position: relative; }
-.bk-hover-team { padding: 4px 8px; padding-right: 26px; font-size: 0.72rem; font-weight: 600; border-bottom: 1px solid var(--border); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.bk-hover-team:last-child { border-bottom: none; }
-.bk-hover-team.tbd { color: #aaa; font-style: italic; font-weight: 400; }
-.bk-hover-team.picked { background: rgba(0,31,91,0.08); }
-.bk-hover-team.correct { background: #d4edda; color: #155724; }
-.bk-hover-team.wrong { background: #f8d7da; color: #721c24; text-decoration: line-through; }
-.bk-hover-pts { position: absolute; top: 3px; right: 6px; font-size: 0.62rem; font-weight: 800; color: var(--green); z-index: 1; }
-.bk-hover-pts.zero { color: #bbb; }
-
-@media (max-width: 600px) {
-  .bk-round { width: 132px; }
-  .bk-team { font-size: 0.72rem; padding: 6px 7px; min-height: 30px; }
-  .panel { padding: 14px 10px; }
-  .bk-conn { width: 12px; }
+.result-date-hdr { font-weight:500; color:var(--muted); margin:14px 0 6px; }
+#bracketAdminGrid label span { font-weight:400; color:var(--muted); }
+.paid-row { display:flex; flex-wrap:wrap; align-items:center; gap:8px 16px; padding:10px 0; border-bottom:1px solid var(--line); }
+.paid-row > :not(label):not(button) { flex:1 1 180px; overflow-wrap:anywhere; }
+@media (max-width:760px) {
+  .bk-round { width:142px; }
+  .bk-conn { width:12px; }
 }
 </style>
 </head>
-<body>
-
-<div class="majors-nav">
-  <div style="width:80px"><a href="index.html" class="majors-link">Home</a></div>
-  <div class="majors-center">
-    <span class="majors-nav-label">Pools</span>
-    <a href="masters.html" class="majors-link">The Masters</a>
-    <span class="majors-sep">·</span>
-    <a href="pga-championship.html" class="majors-link">PGA Championship</a>
-    <span class="majors-sep">·</span>
-    <a href="us-open.html" class="majors-link">US Open</a>
-    <span class="majors-sep">·</span>
-    <a href="the-open.html" class="majors-link">The Open</a>
-    <span class="majors-sep">·</span>
-    <a href="world-cup.html" class="majors-link active">World Cup</a>
-    <span class="majors-sep">·</span>
-    <a href="nfl-playoffs.html" class="majors-link">NFL Playoffs</a>
+<body data-event="world-cup">
+<nav class="site-nav" id="siteNav"></nav>
+<header class="hero"><div class="wrap">
+  <div class="text">
+    <h1>World Cup Pick'em</h1>
+    <p class="status" id="tournamentCountdown"></p>
+    <p>USA, Canada and Mexico · June 28 – July 19, 2026<br>$10 entry · 1st 80% · 2nd 20%</p>
   </div>
-  <div style="width:80px;display:flex;justify-content:flex-end">
-    <a href="?admin" class="majors-link" id="majorsAdminLink" style="opacity:0.4;font-size:0.78rem;">⚙ Admin</a>
-  </div>
-</div>
-
-<div class="site-header">
-  <div class="header-badge">⚽ USA · Canada · Mexico · June–July 2026</div>
-  <h1>FIFA World Cup <span>2026 Pick'em</span></h1>
-  <p>$10 entry · 1st 80% · 2nd 20%</p>
-  <div class="header-countdown" id="tournamentCountdown"></div>
-</div>
-
-<div class="tab-bar">
-  <button class="tab-btn active" id="tab-picks">Submit Picks</button>
-  <button class="tab-btn" id="tab-entries">All Entries</button>
-  <button class="tab-btn" id="tab-leaderboard">Leaderboard</button>
-  <button class="tab-btn" id="tab-admin" style="display:none">Admin</button>
-</div>
-
-<!-- PICKS PANEL -->
-<div class="panel active" id="panel-picks">
-  <div id="lockedBanner" class="locked-banner hidden">
-    <strong>🔒 Picks are locked</strong> — the knockout bracket has started and brackets are closed.
-  </div>
-  <div id="setupBanner" class="setup-banner hidden">
-    <strong>⏳ Bracket not set yet</strong> — the 32-team knockout bracket will be available once the group stage concludes (~June 28). Check back then!
-  </div>
-
-  <div class="card">
-    <div class="card-header"><h2>Your Info</h2></div>
-    <div class="card-body">
-      <div class="form-row">
-        <div class="form-group">
-          <label for="inputName">Your Name</label>
-          <input type="text" id="inputName" placeholder="First Last">
-        </div>
-        <div class="form-group">
-          <label for="inputEmail">Email</label>
-          <input type="email" id="inputEmail" placeholder="you@example.com">
-        </div>
-      </div>
-      <button class="btn btn-ghost btn-sm" id="btnLoad">Load my existing bracket</button>
+  <div class="art" id="art"></div>
+</div></header>
+<div class="tabs"><div class="wrap" role="tablist">
+  <button role="tab" id="tab-picks" aria-controls="panel-picks">Picks</button>
+  <button role="tab" id="tab-leaderboard" aria-controls="panel-leaderboard">Leaderboard</button>
+  <button role="tab" id="tab-entries" aria-controls="panel-entries">All entries</button>
+  <button role="tab" id="tab-admin" aria-controls="panel-admin" hidden>Admin</button>
+</div></div>
+<main>
+  <section id="panel-picks" role="tabpanel" aria-labelledby="tab-picks" hidden>
+    <div class="box">
+      <h2>How you score</h2>
+      <ul class="points-list">
+        <li><b>1</b>Round of 32 winner</li>
+        <li><b>2</b>Round of 16 winner</li>
+        <li><b>4</b>Quarterfinal winner</li>
+        <li><b>8</b>Semifinal winner</li>
+        <li><b>16</b>Champion</li>
+        <li><b>80</b>The most you can score</li>
+      </ul>
     </div>
-  </div>
-
-  <div class="card">
-    <div class="card-header">
-      <h2>Your Bracket</h2>
-      <p>Click a team name to advance them. Matchups still TBD will appear once the bracket is set — you can submit anytime, even with picks still pending. Each match's pick locks individually at noon ET on the day it's played (🔒), so you can keep changing picks for later matches even after earlier ones lock.</p>
-    </div>
-    <div class="card-body" style="padding:12px 8px">
-      <div class="bracket-container">
-        <div class="bracket" id="bracketPick"></div>
+    <p id="lockedBanner" class="notice" hidden>Picks are locked. The knockout bracket has started.</p>
+    <p id="setupBanner" class="notice" hidden>The bracket is not set yet. It will be available once the group stage ends, around June 28.</p>
+    <div class="box panel-soft">
+      <h2>Your details</h2>
+      <div class="fields">
+        <label>Name <input id="inputName" autocomplete="name"></label>
+        <label>Email <input type="email" id="inputEmail" autocomplete="email"></label>
+        <button class="btn" id="btnLoad">Load my saved bracket</button>
       </div>
     </div>
-  </div>
-
-  <div style="text-align:center;padding-bottom:24px">
-    <button class="btn btn-primary" id="btnSubmit" style="font-size:1.05rem;padding:14px 40px">Submit My Bracket</button>
-    <p id="submitMsg" style="margin-top:12px;font-weight:700;color:var(--green)"></p>
-  </div>
-</div>
-
-<!-- ENTRIES PANEL -->
-<div class="panel" id="panel-entries">
-  <div class="card">
-    <div class="card-header">
-      <h2>All Entries</h2>
-      <p id="entriesCount">Loading…</p>
+    <div class="box">
+      <h2>Your bracket</h2>
+      <ul style="margin-bottom:20px">
+        <li>Select a team to send it through to the next round.</li>
+        <li>You can submit at any time, even with some matchups still to be decided.</li>
+        <li>Each match locks at noon ET on the day it is played. You can keep changing your picks for later matches.</li>
+      </ul>
+      <div class="scroll"><div class="bracket" id="bracketPick"></div></div>
+      <div class="actions"><button class="btn main" id="btnSubmit">Submit my bracket</button></div>
+      <p class="message good" id="submitMsg" role="status"></p>
     </div>
-    <div class="card-body" style="overflow-x:auto">
-      <table class="entries-table" id="entriesTable">
-        <thead>
-          <tr>
-            <th>Name</th>
-            <th>Champion Pick</th>
-            <th>Finalist Pick</th>
-            <th>Submitted</th>
-          </tr>
-        </thead>
+  </section>
+
+  <section id="panel-leaderboard" role="tabpanel" aria-labelledby="tab-leaderboard" hidden>
+    <div class="box"><h2>Leaderboard</h2><div id="lbBody"><p class="muted">Loading…</p></div></div>
+  </section>
+
+  <section id="panel-entries" role="tabpanel" aria-labelledby="tab-entries" hidden>
+    <div class="box">
+      <div class="head"><div><h2>All entries</h2><p id="entriesCount">Loading…</p></div></div>
+      <div class="scroll"><table>
+        <thead><tr><th>Name</th><th>Champion</th><th>Other finalist</th><th>Submitted</th></tr></thead>
         <tbody id="entriesBody"></tbody>
-      </table>
+      </table></div>
     </div>
-  </div>
-</div>
+  </section>
 
-<!-- LEADERBOARD PANEL -->
-<div class="panel" id="panel-leaderboard">
-  <div class="card">
-    <div class="card-header">
-      <h2>Leaderboard</h2>
-      <p>R32=1pt · R16=2pt · QF=4pt · SF=8pt · Final=16pt · Max 80 pts</p>
+  <section id="panel-admin" role="tabpanel" aria-labelledby="tab-admin" hidden>
+    <div class="box"><h2>Pool lock</h2>
+      <p class="message" id="lockStatusText" style="margin:0"></p>
+      <div class="actions"><button class="btn" id="btnToggleLock"></button></div>
     </div>
-    <div id="lbBody" class="card-body">
-      <p style="color:var(--text-muted)">Scores update as results are entered by the admin.</p>
+    <div class="box"><h2>Knockout teams</h2>
+      <p class="muted" style="max-width:75ch;margin-bottom:16px">Enter the two teams for each Round of 32 match in the official FIFA order: Match 1 is FIFA match 73, and so on through Match 16, which is FIFA match 88. The later rounds follow this order, so teams entered out of sequence will scramble the bracket.</p>
+      <div class="grid" id="bracketAdminGrid"></div>
+      <div class="actions"><button class="btn main" id="btnSaveBracket">Save bracket</button><button class="btn" id="btnRandomizeBracket">Randomize for testing</button></div>
     </div>
-  </div>
-</div>
-
-<!-- ADMIN PANEL -->
-<div class="panel" id="panel-admin">
-  <div class="card">
-    <div class="card-header"><h2>Admin Panel</h2></div>
-    <div class="card-body">
-
-      <div class="admin-section">
-        <div class="admin-section-title">Pool Status</div>
-        <div style="display:flex;align-items:center;gap:16px;flex-wrap:wrap">
-          <span id="lockStatusText" style="font-weight:700"></span>
-          <button class="btn btn-sm" id="btnToggleLock"></button>
-        </div>
-      </div>
-
-      <div class="admin-section">
-        <div class="admin-section-title">Set Knockout Bracket (32 Teams)</div>
-        <p style="font-size:0.85rem;color:var(--text-muted);margin-bottom:12px">
-          Enter the two teams for each Round of 32 match in official FIFA schedule order — <strong>Match 1 = FIFA Match 73</strong>, Match 2 = FIFA Match 74, and so on through Match 16 = FIFA Match 88. The bracket's knockout pairings (who plays whom in the Round of 16, Quarterfinals, etc.) are hard-coded to follow this exact official order, so entering teams out of sequence will scramble the bracket.
-        </p>
-        <div class="bk-admin-grid" id="bracketAdminGrid"></div>
-        <div style="display:flex;gap:8px;margin-top:14px;flex-wrap:wrap">
-          <button class="btn btn-primary btn-sm" id="btnSaveBracket">Save Bracket</button>
-          <button class="btn btn-sm" id="btnRandomizeBracket" style="background:#5a6a7a;color:white">Randomize for Testing</button>
-        </div>
-      </div>
-
-      <div class="admin-section">
-        <div class="admin-section-title">Enter Match Results</div>
-        <p style="font-size:0.85rem;color:var(--text-muted);margin-bottom:12px">Select the winner of each completed match. Leaderboard updates immediately.</p>
-        <div class="result-grid" id="resultGrid"></div>
-        <div style="display:flex;gap:8px;margin-top:14px;flex-wrap:wrap">
-          <button class="btn btn-primary btn-sm" id="btnSaveResults">Save Results</button>
-          <button class="btn btn-danger btn-sm" id="btnClearResults">Clear Results</button>
-        </div>
-      </div>
-
-      <div class="admin-section">
-        <div class="admin-section-title">Manage Entries</div>
-        <div id="adminEntriesList"></div>
-        <button class="btn btn-danger btn-sm" id="btnClearAll" style="margin-top:14px">Clear All Entries</button>
-      </div>
-
+    <div class="box"><h2>Match results</h2>
+      <p class="muted">Select the winner of each completed match, then save.</p>
+      <div id="resultGrid"></div>
+      <div class="actions"><button class="btn main" id="btnSaveResults">Save results</button><button class="btn danger" id="btnClearResults">Clear results</button></div>
     </div>
-  </div>
-</div>
-
-<!-- Admin modal -->
-<div id="adminModal" class="modal-backdrop hidden">
-  <div class="modal">
-    <h2>🔒 Admin Access</h2>
-    <input type="password" id="adminPwInput" placeholder="Password" autocomplete="current-password">
-    <div class="modal-err" id="adminPwError">Incorrect password.</div>
-    <div class="modal-btns">
-      <button class="btn btn-ghost btn-sm" id="btnAdminCancel">Cancel</button>
-      <button class="btn btn-primary btn-sm" id="btnAdminSubmit">Enter</button>
+    <div class="box"><h2>Manage entries</h2>
+      <div id="adminEntriesList"></div>
+      <div class="actions"><button class="btn danger" id="btnClearAll">Delete all entries</button></div>
     </div>
-  </div>
-</div>
+    <div id="poolEmail"></div>
+  </section>
+</main>
 
-<!-- Leaderboard hover bracket popup -->
-<div id="lbBracketPopup" class="bk-hover-popup hidden"></div>
+<dialog class="small" id="adminModal" aria-labelledby="adminTitle"><form id="adminForm">
+  <h2 id="adminTitle">Admin sign-in</h2>
+  <label style="display:block;margin-top:16px">Password <input type="password" id="adminPwInput" autocomplete="current-password"></label>
+  <p class="message bad" id="adminPwError" role="alert"></p>
+  <div class="actions"><button class="btn main">Sign in</button><button type="button" class="btn" id="btnAdminCancel">Cancel</button></div>
+</form></dialog>
+<dialog id="picksModal" aria-labelledby="picksModalTitle">
+  <div class="top"><h2 id="picksModalTitle"></h2><button class="btn" id="picksModalClose">Close</button></div>
+  <div id="picksModalBody"></div>
+</dialog>
 
-<!-- Picks detail modal -->
-<div id="picksModal" class="picks-modal-backdrop hidden">
-  <div class="picks-modal">
-    <div class="picks-modal-header">
-      <h3 id="picksModalTitle"></h3>
-      <button class="picks-modal-close" id="picksModalClose">&times;</button>
-    </div>
-    <div class="picks-modal-body" id="picksModalBody"></div>
-  </div>
-</div>
-
+<script src="site.js"></script>
 <script src="pool-api.js"></script>
+<script src="pool-email.js"></script>
 <script>
 const POOL = 'world-cup-2026';
 
@@ -545,11 +309,11 @@ function renderPickBracket() {
   container.innerHTML = '';
 
   const noBracket = Object.keys(bracket).length === 0;
-  document.getElementById('setupBanner').classList.toggle('hidden', !noBracket || locked);
-  document.getElementById('lockedBanner').classList.toggle('hidden', !locked);
+  document.getElementById('setupBanner').hidden = !noBracket || locked;
+  document.getElementById('lockedBanner').hidden = !locked;
 
   if (noBracket) {
-    container.innerHTML = '<p style="padding:20px;color:var(--text-muted)">Bracket not configured yet.</p>';
+    container.innerHTML = '<p class="muted">Bracket not configured yet.</p>';
     return;
   }
 
@@ -603,21 +367,13 @@ function renderPickBracket() {
     return col;
   }
 
-  function makeConn(nGroups, isRight) {
-    const groupH = H / nGroups;
-    const col    = document.createElement('div');
-    col.className = 'bk-conn';
-    col.style.paddingTop = '30px';
-    for (let g = 0; g < nGroups; g++) {
+  // Lines joining each pair of matches to the next round; 0 pairs draws one straight line.
+  function makeConn(pairs, isRight) {
+    const col = document.createElement('div');
+    col.className = 'bk-conn' + (isRight ? ' flip' : '') + (pairs ? '' : ' straight');
+    for (let g = 0; g < (pairs || 1); g++) {
       const pair = document.createElement('div');
-      pair.className = 'bk-conn-pair';
-      pair.style.height = groupH + 'px';
-      const top = document.createElement('div');
-      top.className = isRight ? 'bk-conn-top-r' : 'bk-conn-top';
-      const bot = document.createElement('div');
-      bot.className = isRight ? 'bk-conn-bot-r' : 'bk-conn-bot';
-      pair.appendChild(top);
-      pair.appendChild(bot);
+      pair.style.height = H / (pairs || 1) + 'px';
       col.appendChild(pair);
     }
     return col;
@@ -634,13 +390,13 @@ function renderPickBracket() {
   container.appendChild(makeRoundCol('Quarterfinals', [25,26]));
   container.appendChild(makeConn(1, false));
   container.appendChild(makeRoundCol('Semifinals',    [29]));
-  container.appendChild(makeConn(1, false));
+  container.appendChild(makeConn(0, false));
 
   // ── Center ──
   container.appendChild(makeRoundCol('Final', [31]));
 
   // ── Right half: SF(30) ← QF(27,28) ← R16(19,20,23,24) ← R32 ──
-  container.appendChild(makeConn(1, true));
+  container.appendChild(makeConn(0, true));
   container.appendChild(makeRoundCol('Semifinals',    [30]));
   container.appendChild(makeConn(1, true));
   container.appendChild(makeRoundCol('Quarterfinals', [27,28]));
@@ -686,7 +442,7 @@ function renderEntries() {
     : 'No entries yet';
 
   if (!entries.length) {
-    tbody.innerHTML = '<tr><td colspan="4" style="text-align:center;color:var(--text-muted);padding:20px">No entries yet.</td></tr>';
+    tbody.innerHTML = '<tr><td colspan="4" class="muted">No entries yet.</td></tr>';
     return;
   }
 
@@ -700,7 +456,7 @@ function renderEntries() {
       <td><strong>${esc(e.name)}</strong></td>
       <td>${esc(champion)}</td>
       <td>${esc(finalist || '—')}</td>
-      <td style="color:var(--text-muted);font-size:0.82rem">${fmtTs(e.ts)}</td>
+      <td class="muted">${fmtTs(e.ts)}</td>
     </tr>`;
   }).join('');
 }
@@ -724,7 +480,7 @@ function calcScore(entry) {
 function renderLeaderboard() {
   const body = document.getElementById('lbBody');
   if (!entries.length) {
-    body.innerHTML = '<p style="color:var(--text-muted)">No entries yet.</p>';
+    body.innerHTML = '<p class="muted">No entries yet.</p>';
     return;
   }
 
@@ -737,28 +493,21 @@ function renderLeaderboard() {
   const pot = paidCount * 10;
   const prizes = [Math.round(pot * 0.8), Math.round(pot * 0.2)];
 
-  body.innerHTML = '';
+  body.innerHTML = `<dl class="figures">${[['Prize pool', pot], ['1st', prizes[0]], ['2nd', prizes[1]]]
+    .map(([name, amount]) => `<div><dt>${name}</dt><dd>$${amount}</dd></div>`).join('')}</dl>
+    <p class="muted" style="margin-bottom:12px">Select a name to see their picks.</p>`;
   scored.forEach((e, i) => {
-    const rankSym = i === 0 ? '🥇' : i === 1 ? '🥈' : `${i+1}.`;
-    const rankCls = i === 0 ? 'gold' : i === 1 ? 'silver' : '';
-    const prize   = prizes[i] ? `$${prizes[i]}` : '';
-    const bdStr   = fmtBreakdown(e.bd);
-
-    const row = document.createElement('div');
-    row.className = 'lb-row';
+    const prize = prizes[i] ? `$${prizes[i]}` : '';
+    const row = document.createElement('button');
+    row.type = 'button';
+    row.className = i === 0 ? 'row first' : 'row';
     row.innerHTML = `
-      <div class="lb-rank ${rankCls}">${rankSym}</div>
-      <div class="lb-name">
-        ${esc(e.name)}
-        <span class="lb-paid ${e.paid?'yes':'no'}">${e.paid?'✓ PAID':'UNPAID'}</span>
-        <div class="lb-detail">${bdStr} · Champion: ${esc(e.champion)}</div>
-      </div>
-      ${prize ? `<div class="lb-prize">${prize}</div>` : ''}
-      <div class="lb-score">${e.score} <span style="font-size:0.72rem;color:var(--text-muted)">pts</span></div>
+      <div class="rank">${i + 1}</div>
+      <div class="who"><b>${esc(e.name)}</b><span>Champion: ${esc(e.champion)} · ${fmtBreakdown(e.bd)}${e.paid ? '' : ' · Not paid yet'}</span></div>
+      ${prize ? `<div class="prize">${prize}</div>` : ''}
+      <div class="points">${e.score} <small>pts</small></div>
     `;
     row.addEventListener('click', () => openPicksModal(e));
-    row.addEventListener('mouseenter', () => showBracketPopup(e, row));
-    row.addEventListener('mouseleave', scheduleHideBracketPopup);
     body.appendChild(row);
   });
 }
@@ -767,7 +516,7 @@ function fmtBreakdown(bd) {
   if (!bd) return '';
   return ROUNDS
     .filter(r => bd[r.id])
-    .map(r => `${r.label.split(' ')[0]}: ${bd[r.id]}`)
+    .map(r => `${r.label}: ${bd[r.id]}`)
     .join(' · ') || '0 pts';
 }
 
@@ -797,36 +546,36 @@ function buildPickDetail(entry) {
         : `<span class="tt-no-pick">no pick</span>`;
       const ptsHtml  = pts > 0 ? `<span class="tt-pts">+${pts}</span>` : `<span class="tt-zero">0</span>`;
       rows += `<tr>
-        <td style="color:var(--text-muted);font-size:0.75rem;white-space:nowrap">${esc(tA)} vs ${esc(tB)}</td>
+        <td class="muted">${esc(tA)} vs ${esc(tB)}</td>
         <td>${pickHtml}</td>
-        <td style="font-weight:700">${esc(winner)}</td>
+        <td>${esc(winner)}</td>
         <td style="text-align:right">${ptsHtml}</td>
       </tr>`;
     });
   });
 
-  if (!hasAny) rows = `<tr><td colspan="4" style="padding:16px;color:#aaa;text-align:center">No results recorded yet.</td></tr>`;
+  if (!hasAny) rows = `<tr><td colspan="4" class="muted">No results recorded yet.</td></tr>`;
 
-  return `<table class="tt-table">
-<tr><th>Match</th><th>Your Pick</th><th>Winner</th><th style="text-align:right">Pts</th></tr>
-${rows}</table>`;
+  return `<h3>Points by match</h3><div class="scroll"><table>
+<tr><th>Match</th><th>Pick</th><th>Winner</th><th style="text-align:right">Pts</th></tr>
+${rows}</table></div>`;
 }
 
 function openPicksModal(entry) {
-  document.getElementById('picksModalTitle').textContent = entry.name + ' — ' + entry.score + ' pts';
-  document.getElementById('picksModalBody').innerHTML = buildPickDetail(entry);
-  document.getElementById('picksModal').classList.remove('hidden');
+  document.getElementById('picksModalTitle').textContent = `${entry.name}: ${entry.score} ${entry.score === 1 ? 'point' : 'points'}`;
+  document.getElementById('picksModalBody').innerHTML = buildPickBracketView(entry) + buildPickDetail(entry);
+  document.getElementById('picksModal').showModal();
 }
 
-// ── Leaderboard hover bracket popup ─────────────────────────────
+// ── One person's bracket, shown in the picks dialog ─────────────
 function buildPickBracketView(entry) {
   const picks = entry.picks || {};
 
   function teamHtml(team, pick, winner) {
-    if (!team || team === 'TBD') return `<div class="bk-hover-team tbd">TBD</div>`;
+    if (!team || team === 'TBD') return `<div class="view-team tbd">TBD</div>`;
     let cls = '';
     if (pick === team) cls = winner ? (winner === team ? 'correct' : 'wrong') : 'picked';
-    return `<div class="bk-hover-team ${cls}">${esc(team)}</div>`;
+    return `<div class="view-team ${cls}">${esc(team)}</div>`;
   }
 
   const cols = ROUNDS.map(round => {
@@ -836,30 +585,13 @@ function buildPickBracketView(entry) {
       const winner = (raw === tA || raw === tB) ? raw : null;
       const pick   = picks[mid] || null;
       const pts    = winner ? (pick === winner ? round.points : 0) : null;
-      const ptsHtml = pts === null ? '' : `<span class="bk-hover-pts ${pts === 0 ? 'zero' : ''}">${pts > 0 ? '+' + pts : '0'}</span>`;
-      return `<div class="bk-hover-match">${ptsHtml}${teamHtml(tA, pick, winner)}${teamHtml(tB, pick, winner)}</div>`;
+      const ptsHtml = pts === null ? '' : `<span class="view-pts ${pts === 0 ? 'zero' : ''}">${pts > 0 ? '+' + pts : '0'}</span>`;
+      return `<div class="view-match">${ptsHtml}${teamHtml(tA, pick, winner)}${teamHtml(tB, pick, winner)}</div>`;
     }).join('');
-    return `<div class="bk-hover-col"><div class="bk-hover-col-hdr">${round.label}</div>${matches}</div>`;
+    return `<div class="view-col"><div class="view-col-hdr">${round.label}</div>${matches}</div>`;
   }).join('');
 
-  return `<div class="bk-hover-header">${esc(entry.name)} &mdash; ${entry.score} pts</div><div class="bk-hover-cols">${cols}</div>`;
-}
-
-let lbHoverHideTimer = null;
-function showBracketPopup(entry, row) {
-  clearTimeout(lbHoverHideTimer);
-  const pop = document.getElementById('lbBracketPopup');
-  pop.innerHTML = buildPickBracketView(entry);
-  pop.classList.remove('hidden');
-  const rect = row.getBoundingClientRect();
-  pop.style.left = Math.max(10, Math.min(rect.left, window.innerWidth  - pop.offsetWidth  - 10)) + 'px';
-  pop.style.top  = Math.max(10, Math.min(rect.bottom + 6, window.innerHeight - pop.offsetHeight - 10)) + 'px';
-}
-function scheduleHideBracketPopup() {
-  clearTimeout(lbHoverHideTimer);
-  lbHoverHideTimer = setTimeout(() => {
-    document.getElementById('lbBracketPopup').classList.add('hidden');
-  }, 250);
+  return `<div class="scroll"><div class="view-cols">${cols}</div></div>`;
 }
 
 // ── Admin: bracket input grid ──────────────────────────────────
@@ -879,10 +611,10 @@ function renderAdminBracketGrid() {
     let datePart = '';
     if (d) { const [,mo,dy] = d.split('-'); datePart = ` · ${MON[+mo]} ${+dy}`; }
     const div = document.createElement('div');
-    div.className = 'bk-admin-match';
-    div.innerHTML = `<label>Match ${i} <span style="font-weight:400;color:var(--text-muted);text-transform:none;letter-spacing:0">FIFA #${i+72}${datePart}</span></label>
+    div.className = 'field';
+    div.innerHTML = `<label for="bm${i}a">Match ${i} <span>FIFA #${i+72}${datePart}</span></label>
       <select id="bm${i}a">${teamOptions(bracket[i+'a']||'')}</select>
-      <select id="bm${i}b">${teamOptions(bracket[i+'b']||'')}</select>`;
+      <select id="bm${i}b" aria-label="Match ${i}, second team">${teamOptions(bracket[i+'b']||'')}</select>`;
     grid.appendChild(div);
   }
 }
@@ -902,7 +634,7 @@ function renderAdminResultGrid() {
   grid.innerHTML = '';
   const noBracket = Object.keys(bracket).length === 0;
   if (noBracket) {
-    grid.innerHTML = '<p style="color:var(--text-muted)">Set the bracket first.</p>';
+    grid.innerHTML = '<p class="muted">Set the bracket first.</p>';
     return;
   }
 
@@ -918,8 +650,7 @@ function renderAdminResultGrid() {
     if (!matchList.length) return;
 
     // Round header
-    const roundHdr = document.createElement('div');
-    roundHdr.className = 'result-round-hdr';
+    const roundHdr = document.createElement('h3');
     roundHdr.textContent = round.label + ' — ' + round.points + ' pt' + (round.points > 1 ? 's' : '') + ' each';
     grid.appendChild(roundHdr);
 
@@ -947,12 +678,12 @@ function renderAdminResultGrid() {
 
       // Match cards for this date
       const group = document.createElement('div');
-      group.className = 'result-date-group';
+      group.className = 'grid';
       byDate[d].forEach(({ mid, tA, tB }) => {
         const cur = results[mid] || '';
         const div = document.createElement('div');
-        div.className = 'result-item';
-        div.innerHTML = `<label>${matchLabel(mid)}</label>
+        div.className = 'field';
+        div.innerHTML = `<label for="res${mid}">${matchLabel(mid)}</label>
           <select id="res${mid}">
             <option value="">— no result —</option>
             ${tA ? `<option value="${esc(tA)}" ${cur===tA?'selected':''}>${esc(tA)}</option>` : ''}
@@ -968,16 +699,16 @@ function renderAdminResultGrid() {
 // ── Admin: entries list ────────────────────────────────────────
 function renderAdminEntries() {
   const el = document.getElementById('adminEntriesList');
-  if (!entries.length) { el.innerHTML = '<p style="color:var(--text-muted)">No entries.</p>'; return; }
+  if (!entries.length) { el.innerHTML = '<p class="muted">No entries.</p>'; return; }
   el.innerHTML = entries.map((e, i) => {
     return `<div class="paid-row">
-      <strong style="flex:1;min-width:130px">${esc(e.name)}</strong>
-      <span style="color:var(--text-muted);font-size:0.82rem;flex:1">${esc(e.email||'—')}</span>
-      <label style="display:flex;align-items:center;gap:5px;font-size:0.82rem">
+      <strong>${esc(e.name)}</strong>
+      <span class="muted">${esc(e.email||'—')}</span>
+      <label>
         <input type="checkbox" ${e.paid?'checked':''} onchange="togglePaid(${i}, this.checked)">
         Paid
       </label>
-      <button class="btn btn-danger btn-sm" onclick="removeEntry(${i})">Delete</button>
+      <button class="btn danger" onclick="removeEntry(${i})">Delete</button>
     </div>`;
   }).join('');
 }
@@ -986,12 +717,11 @@ function renderAdminEntries() {
 function renderLockStatus() {
   const txt = document.getElementById('lockStatusText');
   const btn = document.getElementById('btnToggleLock');
-  txt.innerHTML = locked
-    ? '<span style="color:var(--red)">🔒 Pool is LOCKED</span>'
-    : '<span style="color:var(--green)">🔓 Pool is OPEN</span>';
-  btn.textContent = locked ? 'Unlock Pool' : 'Lock Pool';
-  btn.className   = locked ? 'btn btn-sm btn-ghost' : 'btn btn-sm btn-danger';
-  document.getElementById('lockedBanner').classList.toggle('hidden', !locked);
+  txt.textContent = locked ? 'The pool is locked.' : 'The pool is open for picks.';
+  txt.className   = 'message ' + (locked ? 'bad' : 'good');
+  btn.textContent = locked ? 'Unlock pool' : 'Lock pool';
+  btn.className   = locked ? 'btn' : 'btn danger';
+  document.getElementById('lockedBanner').hidden = !locked;
 }
 
 // ── Submit picks ───────────────────────────────────────────────
@@ -1007,12 +737,12 @@ function submitPicks() {
     .then(res => {
       if (res.ok) {
         document.getElementById('submitMsg').textContent = res.updated
-          ? '✓ Your bracket has been updated!' : '✓ Bracket submitted!';
+          ? 'Your bracket is updated.' : 'Your bracket is in. Good luck!';
         loadAll().then(() => { renderEntries(); renderLeaderboard(); });
       } else alert('Error: ' + (res.error || 'Unknown'));
     })
     .catch(() => alert('Network error — please try again.'))
-    .finally(() => { btn.disabled = false; btn.textContent = 'Submit My Bracket'; });
+    .finally(() => { btn.disabled = false; btn.textContent = 'Submit my bracket'; });
 }
 
 function loadEntry() {
@@ -1024,7 +754,7 @@ function loadEntry() {
   myPicks = {};
   for (const [k,v] of Object.entries(e.picks || {})) myPicks[Number(k)] = v;
   renderPickBracket();
-  document.getElementById('submitMsg').textContent = '✓ Bracket loaded — enter the same email as before, then edit and resubmit.';
+  document.getElementById('submitMsg').textContent = 'Bracket loaded. Enter the same email as before, make your changes, then submit.';
 }
 
 // ── Admin actions ──────────────────────────────────────────────
@@ -1103,38 +833,35 @@ async function requestAdmin(tab) {
   if (!adminUnlocked && await adminSignedIn()) return openAdmin(tab);
   if (adminUnlocked) { showPanel('panel-admin'); setActiveTab(tab); return; }
   pendingAdminTab = tab;
-  document.getElementById('adminModal').classList.remove('hidden');
   document.getElementById('adminPwInput').value = '';
-  document.getElementById('adminPwError').style.display = 'none';
-  setTimeout(() => document.getElementById('adminPwInput').focus(), 50);
+  document.getElementById('adminPwError').textContent = '';
+  document.getElementById('adminModal').showModal();
 }
 async function openAdmin(tab) {
   adminUnlocked = true;
   await loadAll(); // now includes email addresses
-  document.getElementById('adminModal').classList.add('hidden');
+  document.getElementById('adminModal').close();
   showPanel('panel-admin');
   setActiveTab(tab || document.getElementById('tab-admin'));
   pendingAdminTab = null;
   renderAdminBracketGrid(); renderAdminResultGrid(); renderAdminEntries(); renderLockStatus();
+  drawPoolEmail(document.getElementById('poolEmail'), POOL);
 }
-async function submitAdminPw() {
+async function submitAdminPw(event) {
+  event.preventDefault();
   const input = document.getElementById('adminPwInput');
   const error = await adminSignIn(input.value);
   input.value = '';
   if (!error) return openAdmin(pendingAdminTab);
-  const el = document.getElementById('adminPwError');
-  el.textContent = error;
-  el.style.display = 'block';
+  document.getElementById('adminPwError').textContent = error;
 }
 
 // ── Nav helpers ────────────────────────────────────────────────
 function showPanel(id) {
-  document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
-  document.getElementById(id).classList.add('active');
+  document.querySelectorAll('[role=tabpanel]').forEach(p => { p.hidden = p.id !== id; });
 }
 function setActiveTab(tab) {
-  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
-  tab.classList.add('active');
+  document.querySelectorAll('[role=tab]').forEach(b => b.setAttribute('aria-selected', b === tab));
 }
 
 // ── Helpers ────────────────────────────────────────────────────
@@ -1155,12 +882,12 @@ function updateCountdown() {
   const end      = new Date('2026-07-19T23:59:59');
   if (now < start) {
     const days = Math.ceil((start - now) / 86400000);
-    el.innerHTML = `Group stage starts in <span style="color:#ffd700">${days}</span> day${days===1?'':'s'}`;
+    el.textContent = `Group stage starts in ${days} day${days===1?'':'s'}`;
   } else if (now < lockDate) {
     const days = Math.ceil((lockDate - now) / 86400000);
-    el.innerHTML = `Group stage underway · <span style="color:#ffd700">Submit your bracket — Round of 32 starts in ${days} day${days===1?'':'s'}</span>`;
+    el.textContent = `Submit your bracket: Round of 32 starts in ${days} day${days===1?'':'s'}`;
   } else if (now <= end) {
-    el.innerHTML = 'Knockout rounds underway · Bracket locked';
+    el.textContent = 'Knockout rounds under way';
   } else {
     el.textContent = 'Tournament complete';
   }
@@ -1176,20 +903,15 @@ document.getElementById('btnSaveResults').addEventListener('click', saveResults)
 document.getElementById('btnClearResults').addEventListener('click', clearResults);
 document.getElementById('btnClearAll').addEventListener('click', clearAll);
 document.getElementById('btnToggleLock').addEventListener('click', toggleLock);
-document.getElementById('btnAdminSubmit').addEventListener('click', submitAdminPw);
-document.getElementById('adminPwInput').addEventListener('keydown', e => { if (e.key==='Enter') submitAdminPw(); });
+document.getElementById('adminForm').addEventListener('submit', submitAdminPw);
 document.getElementById('btnAdminCancel').addEventListener('click', () => {
-  document.getElementById('adminModal').classList.add('hidden');
+  document.getElementById('adminModal').close();
   pendingAdminTab = null;
 });
 
 const picksModal = document.getElementById('picksModal');
-document.getElementById('picksModalClose').addEventListener('click', () => picksModal.classList.add('hidden'));
-picksModal.addEventListener('click', e => { if (e.target === picksModal) picksModal.classList.add('hidden'); });
-
-const lbBracketPopup = document.getElementById('lbBracketPopup');
-lbBracketPopup.addEventListener('mouseenter', () => clearTimeout(lbHoverHideTimer));
-lbBracketPopup.addEventListener('mouseleave', scheduleHideBracketPopup);
+document.getElementById('picksModalClose').addEventListener('click', () => picksModal.close());
+picksModal.addEventListener('click', e => { if (e.target === picksModal) picksModal.close(); });
 
 ['picks','entries','leaderboard'].forEach(id => {
   document.getElementById('tab-'+id).addEventListener('click', function() {
@@ -1203,25 +925,14 @@ document.getElementById('tab-admin').addEventListener('click', function() {
   requestAdmin(this);
 });
 
-if (isAdminMode) {
-  document.getElementById('tab-admin').style.display = '';
-  const al = document.getElementById('majorsAdminLink');
-  if (al) { al.classList.add('active'); al.style.opacity = '1'; }
-}
-
 const tournamentOver = new Date() > new Date('2026-07-19T23:59:59');
-if (tournamentOver) {
-  document.getElementById('tab-picks').style.display = 'none';
-  document.getElementById('panel-picks').classList.remove('active');
-  document.getElementById('tab-picks').classList.remove('active');
-}
+const firstTab = tournamentOver ? 'leaderboard' : 'picks';
+document.getElementById('tab-picks').hidden = tournamentOver;
+showPanel('panel-' + firstTab);
+setActiveTab(document.getElementById('tab-' + firstTab));
 if (isAdminMode) {
-  document.getElementById('panel-picks').classList.remove('active');
-  document.getElementById('tab-picks').classList.remove('active');
+  document.getElementById('tab-admin').hidden = false;
   requestAdmin(document.getElementById('tab-admin'));
-} else if (tournamentOver) {
-  document.getElementById('tab-leaderboard').classList.add('active');
-  document.getElementById('panel-leaderboard').classList.add('active');
 }
 
 loadAll().then(() => {

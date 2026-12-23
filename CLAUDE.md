@@ -4,7 +4,7 @@ Pick'em pools among friends: a home page plus one HTML page per pool, a small AP
 
 ## Layout
 
-- `public/` — everything visitors can load. `index.html` is the home page (open, upcoming and past pools); each pool has its own page. `pool-api.js` is shared by the pool pages, and `pool-email.js` draws the "Email players" form on an Admin tab. `nfl-bracket.js` holds the NFL bracket rules and is used by both the page and the server.
+- `public/` — everything visitors can load. `index.html` is the home page (open, upcoming and past pools); each pool has its own page. `theme.css` is the look of every page and `site.js` builds the top bar and event pictures. `golf.js` is the whole golf page; each golf pool's HTML file only sets its names, dates, hints and players. `pool-api.js` is shared by the pool pages, and `pool-email.js` draws the "Email players" form on an Admin tab. `nfl-bracket.js` holds the NFL bracket rules and is used by both the page and the server.
 - `api/` — Vercel Functions, one per file: `pool.js` (one pool: read, submit, admin actions), `pools.js` (home page summary), `admin.js` (sign-in), `email.js` (admin emails to a pool's players)
 - `lib/` — server code shared by the functions and scripts
 - `db/` — `schema.sql` and `pools.js` (pools created on first deployment)
@@ -21,6 +21,12 @@ There is no framework and no bundler.
 
 The Vercel build runs `npm run build`, which creates missing tables and pools and never overwrites existing rows. If Preview deployments use the same `DATABASE_URL` as Production, they write to the live pools.
 
+## Look
+
+One theme for the whole site, in `public/theme.css`: soft blue, slate text and white, with pastel event accents, set in Archivo. Nothing is heavier than weight 500 except the site name. Use its variables and classes (`box`, `fields`, `btn`, `row`, `figures`, `notice`) instead of new colours or inline styles. Keep only layout that a single page needs, such as a bracket, in that page.
+
+An event changes two things: its `--accent` colour in `theme.css` and its picture (golf, soccer or football) in `site.js`. To add an event, add one line to each, using the start of its pool slug as the id, and put that id in the page's `<body data-event>`.
+
 ## Settings
 
 See `.env.example`. `DATABASE_URL` and `ADMIN_PASSWORD` are required; the Gmail settings are optional and turn on both emails to players (`lib/email.js`) and the notice to the organiser about each submission (`lib/notify.js`). Set them for Production only, because Preview can share the live database. Never put passwords in `public/`: the repo is public.
@@ -32,7 +38,7 @@ See `.env.example`. `DATABASE_URL` and `ADMIN_PASSWORD` are required; the Gmail 
 - The site only emails people who entered a pool, one separate message each, so nobody sees another person's address. Tests and `npm run dev` never send real email.
 - An entry can only be changed with the email it was created with. Submissions never change paid status.
 - `backups/` holds participants' emails and must never be committed.
-- Golf and World Cup scoring exists twice: `calcScore()` in each page and `lib/standings.js` for the home page. Change both together.
+- Golf and World Cup scoring exists twice: `calcScore()` in `golf.js` and `world-cup.html`, and `lib/standings.js` for the home page. Change both together.
 - Pool status comes from `opens_at`, `locks_at`, `ends_at` and `locked` (`poolStatus` in `lib/pools.js`). Finished pools never accept picks.
 - Escape everything typed by a participant with `esc()` before putting it in HTML.
 
@@ -52,7 +58,7 @@ Each season: enter the 14 teams and the opening and closing times on the page's 
 | Exact lowest round score | 2 |
 | Exact finishing position (2nd–12th) | 2 |
 | Player in top 12, wrong position | 1 |
-| **Max possible** | **32** (the pages still say 27) |
+| **Max possible** | **32** (the page still says 27) |
 
 **Tiebreaker:** closest predicted winning margin (strokes ahead of 2nd place). No points awarded.
 
