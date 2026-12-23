@@ -2,6 +2,8 @@ import { test, before } from 'node:test';
 import assert from 'node:assert/strict';
 import { PGlite } from '@electric-sql/pglite';
 import { query, useQuery } from '../lib/db.js';
+import { useMailer } from '../lib/email.js';
+import { notify } from '../lib/notify.js';
 import { setupDatabase } from '../lib/setup.js';
 import { matchups, prune, score, GAMES, MAX_POINTS } from '../public/nfl-bracket.js';
 import poolRoute from '../api/pool.js';
@@ -22,8 +24,41 @@ test('the top seed plays the lowest seed left', () => {
   g = matchups(bracket, { A27: 'A seed 7', A36: 'A seed 3', A45: 'A seed 5' });
   assert.deepEqual([g.AD1, g.AD2], [['A seed 1', 'A seed 7'], ['A seed 3', 'A seed 5']]);
   g = matchups(bracket, { A27: 'A seed 7' });
-  assert.deepEqual([g.AD1, g.AD2], [['A seed 1', undefined], [undefined, undefined]]);
+  assert.deepEqual([g.AD1, g.AD2], [['A seed 1', 'A seed 7'], [undefined, undefined]]);
   assert.deepEqual(matchups({}, {}).AD1, [undefined, undefined]);
+});
+
+test('a picked team reaches the next round at once, and ends up where the rules put it', () => {
+  const wild = [['A27', 2, 7], ['A36', 3, 6], ['A45', 4, 5]];
+  for (const [game, ...seeds] of wild) for (const seed of seeds) {
+    const g = matchups(bracket, { [game]: `A seed ${seed}` });
+    assert.deepEqual([...g.AD1, ...g.AD2].filter(Boolean).sort(), ['A seed 1', `A seed ${seed}`], `seed ${seed}`);
+  }
+  // Every outcome of the round, picked in every order, with no team ever shown twice or lost.
+  for (const a of [2, 7]) for (const b of [3, 6]) for (const c of [4, 5]) {
+    const all = [['A27', a], ['A36', b], ['A45', c]];
+    for (const order of [[0, 1, 2], [0, 2, 1], [1, 0, 2], [1, 2, 0], [2, 0, 1], [2, 1, 0]]) {
+      const picks = {};
+      order.forEach((i, n) => {
+        picks[all[i][0]] = `A seed ${all[i][1]}`;
+        const { AD1, AD2 } = matchups(bracket, picks);
+        assert.equal([...AD1, ...AD2].filter(Boolean).length, n + 2);
+      });
+      const [high, low, lowest] = [a, b, c].sort();
+      const g = matchups(bracket, picks);
+      assert.deepEqual([g.AD1, g.AD2], [['A seed 1', `A seed ${lowest}`], [`A seed ${high}`, `A seed ${low}`]]);
+    }
+  }
+});
+
+test('a pick follows its team when the team switches divisional games', () => {
+  const early = prune(bracket, { A36: 'A seed 6', AD1: 'A seed 6', AC: 'A seed 6' });
+  assert.deepEqual(early, { A36: 'A seed 6', AD1: 'A seed 6', AC: 'A seed 6' });
+  const later = prune(bracket, { ...early, A27: 'A seed 7' }); // seed 7 now plays the top seed
+  assert.deepEqual(later, { A27: 'A seed 7', A36: 'A seed 6', AD2: 'A seed 6', AC: 'A seed 6' });
+  // Two picked teams that end up playing each other: only one can win.
+  const clash = prune(bracket, { A27: 'A seed 7', A36: 'A seed 6', A45: 'A seed 4', AD1: 'A seed 6', AD2: 'A seed 4', AC: 'A seed 6' });
+  assert.deepEqual([clash.AD1, clash.AD2, clash.AC], [undefined, 'A seed 4', undefined]);
 });
 
 test('changing an early pick removes later picks that depended on it', () => {
@@ -80,7 +115,7 @@ test('a full NFL pool, from setup to prizes', async () => {
   assert.equal((await enter('bob', { tiebreak: 50 })).status, 200);
   assert.equal((await enter('cat', { SB: 'N seed 1' })).status, 200);
   assert.equal((await enter('dan')).status, 200);
-  for (const bad of [{ SB: undefined }, { SB: 'A seed 3' }, { AD1: 'A seed 7' }, { tiebreak: undefined }, { tiebreak: 1.5 }, { X: 'A seed 1' }, { A27: 'nobody' }]) {
+  for (const bad of [{ SB: undefined }, { SB: 'A seed 3' }, { AD1: 'A seed 7' }, { AD1: 'A seed 2', AD2: 'A seed 1' }, { tiebreak: undefined }, { tiebreak: 1.5 }, { X: 'A seed 1' }, { A27: 'nobody' }]) {
     assert.equal((await enter('eve', bad)).status, 400, JSON.stringify(bad));
   }
   for (const name of ['ann', 'bob', 'cat']) await admin('setPaid', { name, paid: true });
@@ -102,6 +137,45 @@ test('a full NFL pool, from setup to prizes', async () => {
   assert.deepEqual(body.points, [30, 30, 22, 30]);
   assert.ok(!JSON.stringify(body).includes('example.com'));
   assert.equal(GAMES.length, 13);
+});
+
+test('the notice to the organiser lists every pick by round', async () => {
+  process.env.GMAIL_USER = 'organiser@example.com';
+  process.env.GMAIL_APP_PASSWORD = 'unused';
+  const outbox = [];
+  useMailer({ verify: async () => {}, close() {}, sendMail: async m => outbox.push(m) });
+  const pool = { kind: 'nfl', name: 'NFL Playoffs 2027', config: { bracket } };
+  await notify(pool, { name: '<b>Ann</b>', email: 'ann@example.com', picks: { ...chalk, tiebreak: 44 }, updated: false });
+  delete process.env.GMAIL_USER;
+  const [{ text, html }] = outbox;
+  assert.equal(text, `<b>Ann</b> (ann@example.com) just submitted their picks for NFL Playoffs 2027.
+
+Summary
+  Champion: A seed 1
+  Super Bowl total: 44 points
+
+Wild card (1 point each)
+  AFC: A seed 2 over A seed 7
+  AFC: A seed 3 over A seed 6
+  AFC: A seed 4 over A seed 5
+  NFC: N seed 2 over N seed 7
+  NFC: N seed 3 over N seed 6
+  NFC: N seed 4 over N seed 5
+
+Divisional (2 points each)
+  AFC: A seed 1 over A seed 4
+  AFC: A seed 2 over A seed 3
+  NFC: N seed 1 over N seed 4
+  NFC: N seed 2 over N seed 3
+
+Conference championship (4 points each)
+  AFC: A seed 1 over A seed 2
+  NFC: N seed 1 over N seed 2
+
+Super Bowl (8 points)
+  Champion: A seed 1 over N seed 1`);
+  assert.equal(html.match(/>over /g).length, GAMES.length);
+  assert.ok(!html.includes('<b>Ann')); // names are escaped
 });
 
 test('the practice pool takes picks but stays out of everything else', async () => {
