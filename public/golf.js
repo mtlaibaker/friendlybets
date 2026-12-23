@@ -343,7 +343,7 @@ async function submitPicks() {
     const res = await api('saveEntry', { entry });
     if (!res.ok) return alert('Error saving picks: ' + (res.error || 'Unknown error')); // keep the form filled in
     await loadAll();
-    alert(`${res.updated ? 'Picks updated' : 'Picks submitted'} for ${name}!`);
+    alert(`${res.updated ? 'Picks updated' : 'Picks submitted'} for ${name}!${res.emailed ? ` We emailed a copy to ${email}.` : ''}`);
     clearForm();
   } catch(e) {
     alert('Error saving picks. Check your connection and try again.');

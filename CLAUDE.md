@@ -29,12 +29,13 @@ An event changes two things: its `--accent` colour in `theme.css` and its pictur
 
 ## Settings
 
-See `.env.example`. `DATABASE_URL` and `ADMIN_PASSWORD` are required; the Gmail settings are optional and turn on both emails to players (`lib/email.js`) and the notice to the organiser about each submission (`lib/notify.js`). Set them for Production only, because Preview can share the live database. Never put passwords in `public/`: the repo is public.
+See `.env.example`. `DATABASE_URL` and `ADMIN_PASSWORD` are required; the Gmail settings are optional and turn on emails to players (`lib/email.js`) and, for each submission, a notice to the organiser and a confirmation to the player (`lib/notify.js`). Set them for Production only, because Preview can share the live database. Never put passwords in `public/`: the repo is public.
 
 ## Rules to keep
 
 - Admin actions are checked on the server with a signed cookie (`lib/admin.js`). Hiding a button is not protection.
 - Email addresses are only sent to a signed-in admin.
+- Confirmations go to whatever address was typed in the form, so keep the limits in `lib/notify.js`.
 - The site only emails people who entered a pool, one separate message each, so nobody sees another person's address. Tests and `npm run dev` never send real email.
 - An entry can only be changed with the email it was created with. Submissions never change paid status.
 - `backups/` holds participants' emails and must never be committed.

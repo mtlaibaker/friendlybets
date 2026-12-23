@@ -40,6 +40,7 @@ beforeEach(async () => {
   process.env.GMAIL_APP_PASSWORD = 'abcd efgh ijkl mnop';
   outbox = []; refuse = []; signInError = null;
   await query('DELETE FROM entries');
+  await query('DELETE FROM confirmations');
   await addEntry('masters-2026', 'Ann', 'ann@example.com');
   await addEntry('masters-2026', 'Bob', 'bob@example.com');
   await addEntry('masters-2026', 'Cy', '');
@@ -110,12 +111,47 @@ test('explains when Gmail is not set up or refuses the sign-in', async () => {
   assert.equal(outbox.length, 0);
 });
 
-test('a submission tells the organiser, and still saves when email fails', async () => {
-  await query(`UPDATE pools SET ends_at = now() + interval '1 day', opens_at = NULL, locks_at = NULL, locked = false WHERE slug = 'masters-2026'`);
-  const submit = name => call(poolRoute, '/api/pool?pool=masters-2026', { body: { action: 'saveEntry', entry: {
-    name, email: `${name}@example.com`, winner: 'P1', places: Array.from({ length: 11 }, (_, i) => `P${i + 2}`), score: -9, margin: 1, lowRound: 64 } } });
-  assert.equal((await submit('Eve')).body.ok, true);
-  assert.deepEqual(outbox.map(m => [m.to.address, m.subject]), [['organiser@example.com', 'The Masters 2026: Eve submitted their picks']]);
+const golfPicks = { winner: 'P1', places: Array.from({ length: 11 }, (_, i) => `P${i + 2}`), score: -9, margin: 1, lowRound: 64 };
+const submit = (name, address = `${name}@example.com`) =>
+  call(poolRoute, '/api/pool?pool=masters-2026', { body: { action: 'saveEntry', entry: { name, email: address, ...golfPicks } } });
+const openMasters = () =>
+  query(`UPDATE pools SET ends_at = now() + interval '9 days', opens_at = NULL, locks_at = '2099-01-16T18:00:00Z', locked = false WHERE slug = 'masters-2026'`);
+
+test('a submission tells the organiser and sends the player a copy', async () => {
+  await openMasters();
+  assert.deepEqual((await submit('Eve')).body, { ok: true, updated: false, emailed: true });
+  assert.deepEqual(outbox.map(m => [m.to.address, m.subject]).sort(), [
+    ['Eve@example.com', 'Your picks are in: The Masters 2026'],
+    ['organiser@example.com', 'The Masters 2026: Eve submitted their picks'],
+  ]);
+  const { text, html } = outbox.find(m => m.to.address === 'Eve@example.com');
+  assert.match(text, /^Hi Eve,\n\nWe have your picks for The Masters 2026\./);
+  for (const pick of ['Winner: P1', 'Winning score: -9', 'P12: P12']) assert.ok(text.includes(pick), pick);
+  assert.match(text, /until they close on Friday, January 16 at 1:00\sPM EST\. Use the same name and email here: http:\/\/test\/masters\.html$/);
+  assert.ok(html.includes('Hi Eve,') && !text.includes('organiser@example.com'));
+
+  outbox = [];
+  assert.equal((await submit('Eve')).body.updated, true);
+  assert.ok(outbox.some(m => m.subject === 'Your picks are updated: The Masters 2026'));
+});
+
+test('an entry is saved even when email fails, or the player cannot be reached', async () => {
+  await openMasters();
+  refuse = ['Gus@example.com'];
+  assert.deepEqual((await submit('Gus')).body, { ok: true, updated: false, emailed: false });
+  assert.deepEqual(outbox.map(m => m.to.address), ['organiser@example.com']);
   signInError = new Error('down');
-  assert.equal((await submit('Fay')).body.ok, true);
+  assert.deepEqual((await submit('Fay')).body, { ok: true, updated: false, emailed: false });
+  assert.equal((await query(`SELECT count(*)::int AS n FROM entries WHERE name IN ('Gus', 'Fay')`))[0].n, 2);
+});
+
+test('confirmations are limited per address and per day', async () => {
+  await openMasters();
+  const copies = () => outbox.filter(m => m.to.address !== 'organiser@example.com').length;
+  for (let i = 0; i < 12; i++) await submit(`Hal ${i}`, i % 2 ? 'HAL@example.com' : 'hal@example.com');
+  assert.equal(copies(), 10);
+  await query(`INSERT INTO confirmations (email) SELECT 'x' || i FROM generate_series(1, 190) i`);
+  assert.equal((await submit('Ivy')).body.emailed, false);
+  await query(`UPDATE confirmations SET at = now() - interval '2 days'`);
+  assert.equal((await submit('Ivy')).body.emailed, true);
 });

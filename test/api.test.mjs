@@ -46,7 +46,7 @@ beforeEach(async () => {
 
 test('submitting saves an entry, and the public view hides the email', async () => {
   const saved = await submit(golfEntry('Ann'));
-  assert.deepEqual([saved.status, saved.body], [200, { ok: true, updated: false }]);
+  assert.deepEqual([saved.status, saved.body], [200, { ok: true, updated: false, emailed: false }]);
   const { body } = await read('test-golf');
   assert.equal(body.entries[0].winner, 'Player 1');
   assert.equal(body.admin, false);

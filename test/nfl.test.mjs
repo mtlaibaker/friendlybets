@@ -147,7 +147,7 @@ test('the notice to the organiser lists every pick by round', async () => {
   const pool = { kind: 'nfl', name: 'NFL Playoffs 2027', config: { bracket } };
   await notify(pool, { name: '<b>Ann</b>', email: 'ann@example.com', picks: { ...chalk, tiebreak: 44 }, updated: false });
   delete process.env.GMAIL_USER;
-  const [{ text, html }] = outbox;
+  const { text, html } = outbox.find(m => m.to.address === 'organiser@example.com');
   assert.equal(text, `<b>Ann</b> (ann@example.com) just submitted their picks for NFL Playoffs 2027.
 
 Summary
@@ -187,7 +187,7 @@ test('the practice pool takes picks but stays out of everything else', async () 
   const picks = {};
   for (const game of GAMES) picks[game] = matchups(pool.bracket, picks)[game][0];
   const entry = { name: 'Tester', email: 'tester@example.com', picks: { ...picks, tiebreak: 44 } };
-  assert.deepEqual((await call(poolRoute, path, { action: 'saveEntry', entry })).body, { ok: true, updated: false });
+  assert.deepEqual((await call(poolRoute, path, { action: 'saveEntry', entry })).body, { ok: true, updated: false, emailed: false });
   assert.deepEqual((await call(poolRoute, path)).body.entries.map(e => e.name), ['Tester']);
 
   assert.equal((await query(`SELECT count(*)::int AS n FROM entries e JOIN pools p ON p.id = e.pool_id WHERE NOT p.practice`))[0].n, real);

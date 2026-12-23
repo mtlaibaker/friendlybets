@@ -87,8 +87,8 @@ export default handler(async request => {
   if (body.action === 'saveEntry') {
     const pool = await getPool(slug);
     const saved = await saveEntry(pool, body.entry);
-    await notify(pool, saved);
-    return json({ ok: true, updated: saved.updated });
+    const emailed = await notify(pool, saved, new URL(request.url).origin);
+    return json({ ok: true, updated: saved.updated, emailed });
   }
   if (!Object.hasOwn(adminActions, body.action)) throw new HttpError(400, 'Unknown action.');
   requireAdmin(request);
