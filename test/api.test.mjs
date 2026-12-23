@@ -4,6 +4,7 @@ import { PGlite } from '@electric-sql/pglite';
 import { query, useQuery } from '../lib/db.js';
 import { setupDatabase } from '../lib/setup.js';
 import { importPool, parseTime } from '../lib/import.js';
+import { allWinners } from '../lib/standings.js';
 import poolRoute from '../api/pool.js';
 import poolsRoute from '../api/pools.js';
 import adminRoute from '../api/admin.js';
@@ -176,6 +177,39 @@ test('the US Open keeps its 2026 rule of not splitting tied prizes', async () =>
   const results = { winner: PLAYERS[0], places: [], score: -12, margin: 2, lowRound: 63 };
   const { top } = await importPool('us-open-2026', { players: [], results, entries: ['Ann', 'Bob'].map(n => ({ ...golfEntry(n), paid: true })) });
   assert.deepEqual(top.map(t => [t.rank, t.prize]), [[1, 14], [2, 4]]);
+});
+
+test('all winners adds up cash and wins across pools, matching people by name or email', async () => {
+  const results = { winner: PLAYERS[0], places: PLAYERS.slice(1, 12).map(p => [p]), score: -12, margin: 2, lowRound: 63 };
+  // Listed in finishing order: each entry scores less than the one before it.
+  const finish = (slug, people) => importPool(slug, { players: [], results, entries: people.map(([name, email], i) => (
+    { ...golfEntry(name, { places: PLAYERS.slice(1, 12 - i) }), email, paid: true })) });
+  await finish('masters-2026', [['Ann  Lee', 'ann@example.com'], ['bob', 'bob@example.com'], ['Cat', 'family@example.com'], ['Dan', 'family@example.com']]);
+  await finish('pga-championship-2026', [['Bob', 'BOB@example.com'], ['Ann Lee', ''], ['Dan', 'family@example.com'], ['Cat', 'family@example.com']]);
+  await finish('the-open-2026', [['Annie', 'ann@example.com'], ['Bob', 'bob@example.com'], ['Eve', 'eve@example.com'], ['Fay', 'fay@example.com']]);
+
+  const { body } = await call(poolsRoute, '/api/pools');
+  assert.deepEqual(body.allWinners, [
+    { name: 'Ann Lee', rank: 1, cash: 64, wins: 2, placed: 1 },
+    { name: 'Bob', rank: 2, cash: 44, wins: 1, placed: 2 },
+    { name: 'Cat', rank: 3, cash: 4, wins: 0, placed: 1 },
+    { name: 'Dan', rank: 3, cash: 4, wins: 0, placed: 1 },
+    { name: 'Eve', rank: 3, cash: 4, wins: 0, placed: 1 },
+  ]);
+  assert.ok(!JSON.stringify(body).includes('example.com'));
+});
+
+test('all winners puts more wins first when the cash is equal, and ignores pools still running', async () => {
+  const pool = (points, fee) => ({ kind: 'bracket', entry_fee: fee, results: { 1: 'Bills' }, rules: { split: points, round: 'round', splitTies: true, paidOnly: true } });
+  const entry = (name, team) => ({ name, email: '', paid: true, picks: { 1: team } });
+  const rows = allWinners([
+    { pool: pool([0.5, 0.5], 10), entries: [entry('Ann', 'Jets'), entry('Bob', 'Bills')] },
+  ]);
+  assert.deepEqual(rows.map(r => [r.name, r.rank, r.cash, r.wins, r.placed]), [['Bob', 1, 10, 1, 0], ['Ann', 2, 10, 0, 1]]);
+
+  await query(`UPDATE pools SET results = '{"1":"Bills"}' WHERE slug = 'test-bracket'`);
+  await query(`INSERT INTO entries (pool_id, name, picks, paid) SELECT id, 'Ann', '{"1":"Bills"}', true FROM pools WHERE slug = 'test-bracket'`);
+  assert.deepEqual((await call(poolsRoute, '/api/pools')).body.allWinners, []);
 });
 
 test('bad requests get clear errors', async () => {

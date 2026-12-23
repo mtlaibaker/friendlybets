@@ -4,7 +4,7 @@ Pick'em pools among friends: a home page plus one HTML page per pool, a small AP
 
 ## Layout
 
-- `public/` — everything visitors can load. `index.html` is the home page (open, upcoming and past pools); each pool has its own page. `theme.css` is the look of every page and `site.js` builds the top bar and event pictures. `golf.js` is the whole golf page; each golf pool's HTML file only sets its names, dates, hints and players. `pool-api.js` is shared by the pool pages, and `pool-email.js` draws the "Email players" form on an Admin tab. `nfl-bracket.js` holds the NFL bracket rules and is used by both the page and the server.
+- `public/` — everything visitors can load. `index.html` is the home page (open and upcoming pools, past winners, and everyone's total winnings); each pool has its own page. `theme.css` is the look of every page and `site.js` builds the top bar and event pictures. `golf.js` is the whole golf page; each golf pool's HTML file only sets its names, dates, hints and players. `pool-api.js` is shared by the pool pages, and `pool-email.js` draws the "Email players" form on an Admin tab. `nfl-bracket.js` holds the NFL bracket rules and is used by both the page and the server.
 - `api/` — Vercel Functions, one per file: `pool.js` (one pool: read, submit, admin actions), `pools.js` (home page summary), `admin.js` (sign-in), `email.js` (admin emails to a pool's players)
 - `lib/` — server code shared by the functions and scripts
 - `db/` — `schema.sql` and `pools.js` (pools created on first deployment)
@@ -39,6 +39,7 @@ See `.env.example`. `DATABASE_URL` and `ADMIN_PASSWORD` are required; the Gmail 
 - An entry can only be changed with the email it was created with. Submissions never change paid status.
 - `backups/` holds participants' emails and must never be committed.
 - Golf and World Cup scoring exists twice: `calcScore()` in `golf.js` and `world-cup.html`, and `lib/standings.js` for the home page. Change both together.
+- "All winners" on the home page (`allWinners` in `lib/standings.js`) treats entries as one person when the name or the email matches, because people type their names differently in each pool. The email is used on the server only.
 - Pool status comes from `opens_at`, `locks_at`, `ends_at` and `locked` (`poolStatus` in `lib/pools.js`). Finished pools never accept picks.
 - Escape everything typed by a participant with `esc()` before putting it in HTML.
 
