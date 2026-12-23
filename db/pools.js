@@ -20,7 +20,7 @@ export const POOLS = [
     ends_at: '2027-02-15T05:00:00Z', locked: false,
     rules: { split: [0.8, 0.2], round: 'round', splitTies: true, paidOnly: true } },
   // Opened with nfl-playoffs.html?practice. The teams are placeholders, and it ends when the real picks open.
-  { slug: 'nfl-practice', name: 'NFL practice', kind: 'nfl', page: null, practice: true,
+  { slug: 'nfl-practice', name: 'NFL practice', kind: 'nfl', page: 'nfl-playoffs.html?practice', practice: true,
     event_dates: 'Until January 11, 2027', ends_at: '2027-01-11T14:00:00Z', locked: false,
     rules: { split: [0.8, 0.2], round: 'round', splitTies: true, paidOnly: true },
     config: { bracket: {

@@ -287,7 +287,7 @@ $('form').onsubmit = async event => {
   try {
     const res = await poolApi(POOL, 'saveEntry', { entry: { name, email, picks: { ...picks, tiebreak } } });
     if (!res.ok) return say('submitMessage', res.error);
-    say('submitMessage', res.updated ? 'Your picks are updated.' : 'Your picks are in. Good luck!', true);
+    say('submitMessage', (res.updated ? 'Your picks are updated.' : 'Your picks are in. Good luck!') + (res.emailed ? ` We emailed a copy to ${email}.` : ''), true);
     await load().catch(() => {}); // the picks are saved even if this refresh fails
   } catch {
     say('submitMessage', 'Could not reach the server. Your picks are still here, so please try again.');

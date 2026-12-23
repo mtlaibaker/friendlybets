@@ -25,6 +25,8 @@ ALTER TABLE pools DROP CONSTRAINT IF EXISTS pools_kind_check;
 ALTER TABLE pools ADD CONSTRAINT pools_kind_check CHECK (kind IN ('golf', 'bracket', 'nfl'));
 UPDATE pools SET kind = 'nfl', page = 'nfl-playoffs.html' WHERE slug = 'nfl-playoffs-2027' AND kind = 'bracket';
 
+UPDATE pools SET page = 'nfl-playoffs.html?practice' WHERE slug = 'nfl-practice' AND page IS NULL;
+
 CREATE TABLE IF NOT EXISTS entries (
   id           serial PRIMARY KEY,
   pool_id      integer NOT NULL REFERENCES pools(id),
@@ -42,6 +44,12 @@ CREATE TABLE IF NOT EXISTS people (
   first_name text NOT NULL DEFAULT '',
   last_name  text NOT NULL DEFAULT '',
   nickname   text NOT NULL DEFAULT ''
+);
+
+-- Confirmation emails sent in the last day, to limit them. See lib/notify.js
+CREATE TABLE IF NOT EXISTS confirmations (
+  email text NOT NULL,
+  at    timestamptz NOT NULL DEFAULT now()
 );
 
 CREATE TABLE IF NOT EXISTS admin_attempts (
