@@ -67,8 +67,9 @@ function card(pool) {
     info.append(el('p', 'meta', `${plural(pool.entries)} · $${pool.pot} pool`));
   }
   box.append(info);
-  if (pool.page && pool.status !== 'upcoming') {
-    const link = el('a', 'button' + (pool.status === 'open' ? ' main' : ''), pool.status === 'open' ? 'Make your picks' : 'See leaderboard');
+  if (pool.page) {
+    const label = { open: 'Make your picks', upcoming: 'How it works' }[pool.status] || 'See leaderboard';
+    const link = el('a', 'button' + (pool.status === 'open' ? ' main' : ''), label);
     link.href = pool.page;
     link.setAttribute('aria-label', link.textContent + ': ' + pool.name);
     box.append(link);

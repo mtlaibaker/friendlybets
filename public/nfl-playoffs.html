@@ -1,0 +1,416 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NFL Playoffs Pick'em 2027 | FriendlyBets</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root { --green:#1a4731; --green-light:#3a7d55; --gold:#c9a84c; --gold-light:#e8c96e; --bg:#f8f5ee; --text:#1a2a1e; --muted:#5c7263; --border:#d9d0b0; --red:#a93232; }
+* { box-sizing:border-box; margin:0; padding:0; }
+body { font-family:'Source Sans 3',sans-serif; background:var(--bg); color:var(--text); line-height:1.45; }
+button, input, select { font:inherit; color:inherit; }
+:focus-visible { outline:3px solid var(--gold); outline-offset:2px; }
+[hidden] { display:none !important; }
+nav { background:#0a0a0a; padding:8px 18px; display:flex; justify-content:space-between; }
+nav a { color:#d8d8d8; font-weight:600; font-size:0.9rem; text-decoration:none; }
+nav a:hover { color:white; text-decoration:underline; }
+header { background:var(--green); color:white; text-align:center; padding:32px 18px 28px; border-bottom:3px solid var(--gold); }
+h1 { font-family:'Playfair Display',serif; font-size:clamp(1.8rem,6vw,2.7rem); line-height:1.15; }
+header p { margin-top:8px; opacity:0.88; }
+#when { color:var(--gold-light); font-weight:700; opacity:1; }
+.tabs { display:flex; justify-content:center; gap:4px; background:white; border-bottom:1px solid var(--border); }
+.tabs button { background:none; border:0; border-bottom:3px solid transparent; padding:13px 18px; font-weight:700; color:var(--muted); cursor:pointer; }
+.tabs button[aria-selected=true] { color:var(--green); border-color:var(--gold); }
+main { max-width:1240px; margin:0 auto; padding:26px 16px 64px; }
+h2 { font-family:'Playfair Display',serif; font-size:1.4rem; color:var(--green); margin-bottom:10px; }
+.box { background:white; border:1px solid var(--border); border-radius:12px; padding:20px; margin-bottom:20px; }
+.box ul { padding-left:20px; }
+.box li { margin:3px 0; }
+.notice { background:#fdf6e3; border-color:var(--gold); font-weight:600; }
+.muted { color:var(--muted); }
+.fields { display:flex; flex-wrap:wrap; gap:14px; align-items:flex-end; }
+.fields label { flex:1 1 210px; font-weight:600; }
+input, select { display:block; width:100%; margin-top:4px; padding:10px 12px; border:1.5px solid var(--border); border-radius:8px; background:white; }
+input[type=checkbox] { display:inline; width:18px; height:18px; margin:0 6px 0 0; vertical-align:-3px; accent-color:var(--green); }
+.btn { background:white; border:1.5px solid var(--green-light); color:var(--green); font-weight:700; border-radius:8px; padding:10px 18px; cursor:pointer; }
+.btn.main { background:var(--green); border-color:var(--green); color:white; }
+.btn.danger { border-color:var(--red); color:var(--red); }
+.btn:disabled { opacity:0.5; cursor:default; }
+.message { margin-top:12px; font-weight:600; }
+.message.bad { color:var(--red); }
+.message.good { color:var(--green-light); }
+
+/* Phones: AFC and NFC side by side, one round below another. */
+.bracket { display:grid; grid-template-columns:1fr 1fr; gap:22px 12px; }
+.round { display:flex; flex-direction:column; gap:12px; min-width:0; }
+.round h3 { font-size:0.8rem; line-height:1.25; color:var(--muted); }
+.round h3 b { display:block; color:var(--green); font-size:0.95rem; }
+.round.SB { grid-column:1 / -1; max-width:260px; width:100%; margin:0 auto; }
+.game { border:1.5px solid var(--border); border-radius:9px; overflow:hidden; background:white; }
+.team { display:flex; gap:7px; width:100%; min-height:42px; align-items:center; text-align:left; background:white; border:0; padding:6px 9px; font-weight:600; cursor:pointer; line-height:1.15; }
+.team + .team { border-top:1px solid var(--border); }
+.team small { color:var(--muted); min-width:0.8em; font-weight:700; }
+.team:hover:not(:disabled) { background:#eef4ee; }
+.team:focus-visible { outline-offset:-3px; }
+.team:disabled { cursor:default; color:inherit; }
+.team.unknown { color:var(--muted); font-weight:400; }
+.team[aria-pressed=true] { background:var(--green); color:white; }
+.team[aria-pressed=true] small { color:var(--gold-light); }
+.team.right[aria-pressed=true] { background:#d5ebd9; color:#14532d; }
+.team.wrong[aria-pressed=true] { background:#f6dcdc; color:#7c1d1d; text-decoration:line-through; }
+.team.right small, .team.wrong small { color:inherit !important; }
+.team.right::after { content:'✓'; margin-left:auto; }
+@media (min-width:980px) {
+  .bracket { grid-template-columns:repeat(7,1fr); gap:12px; }
+  .round, .round.SB { grid-row:1; grid-column:auto; max-width:none; justify-content:center; }
+  .AW { order:1 } .AD { order:2 } .AC { order:3 } .SB { order:4 } .NC { order:5 } .ND { order:6 } .NW { order:7 }
+}
+
+.row { display:flex; gap:12px; align-items:center; width:100%; text-align:left; background:none; border:0; border-bottom:1px solid var(--border); padding:12px 4px; cursor:pointer; }
+.row:hover { background:#fbf8ef; }
+.row .rank { width:2em; font-weight:700; color:var(--muted); text-align:center; }
+.row .who { flex:1; min-width:0; overflow-wrap:anywhere; }
+.row .who span { display:block; font-size:0.9rem; color:var(--muted); }
+.row .prize { color:var(--green-light); font-weight:700; }
+.row .points { font-weight:700; font-size:1.15rem; }
+h3.unpaid { margin:22px 0 4px; font-size:1rem; color:var(--red); }
+dialog { border:0; border-radius:14px; padding:22px; width:min(1240px,95vw); max-height:92vh; margin:auto; background:var(--bg); }
+dialog::backdrop { background:rgba(0,0,0,0.55); }
+dialog .top { display:flex; align-items:flex-start; justify-content:space-between; gap:12px; margin-bottom:14px; }
+.seeds { display:grid; grid-template-columns:repeat(auto-fit,minmax(250px,1fr)); gap:20px; }
+.seeds label { display:flex; gap:10px; align-items:center; margin-bottom:6px; font-weight:600; }
+.seeds select { margin:0; }
+#adminMessage:not(:empty) { position:sticky; bottom:12px; background:var(--green); color:white; border-radius:8px; padding:10px 16px; width:fit-content; margin:0 auto; }
+.entry { display:flex; flex-wrap:wrap; gap:8px 16px; align-items:center; border-bottom:1px solid var(--border); padding:10px 0; }
+.entry div { flex:1 1 220px; min-width:0; overflow-wrap:anywhere; }
+</style>
+</head>
+<body>
+<nav><a href="index.html">← All pools</a><a href="?admin">Admin</a></nav>
+<header>
+  <h1>NFL Playoffs Pick'em</h1>
+  <p>January 16 – February 14, 2027 · $10 entry · 1st 80% · 2nd 20%</p>
+  <p id="when">&nbsp;</p>
+</header>
+<div class="tabs" role="tablist">
+  <button role="tab" id="tab-picks" aria-controls="picks">Picks</button>
+  <button role="tab" id="tab-leaderboard" aria-controls="leaderboard">Leaderboard</button>
+  <button role="tab" id="tab-admin" aria-controls="admin" hidden>Admin</button>
+</div>
+<main>
+  <section id="picks" role="tabpanel" aria-labelledby="tab-picks">
+    <div class="box">
+      <h2>How it works</h2>
+      <ul>
+        <li>Pick the winner of all 13 games before the playoffs start.</li>
+        <li>Each correct winner earns 1 point in the wild card round, 2 in the divisional round, 4 in the conference championships and 8 in the Super Bowl. The most you can score is 30.</li>
+        <li>The top seed in each conference skips the first round, then plays the lowest seed left. The bracket works this out from your picks.</li>
+        <li>You score when your team wins in a round, even if it beat a different opponent than you expected.</li>
+        <li>Ties are broken by the closest guess at the total points in the Super Bowl. If that is tied too, the prize is split.</li>
+      </ul>
+    </div>
+    <p class="box notice" id="notice" hidden></p>
+    <form id="form" novalidate>
+      <div class="box" id="you">
+        <h2>Your details</h2>
+        <div class="fields">
+          <label>Name <input id="name" autocomplete="name" maxlength="60"></label>
+          <label>Email <input id="email" type="email" autocomplete="email"></label>
+          <button type="button" class="btn" id="load">Load my saved picks</button>
+        </div>
+        <p class="muted" style="margin-top:8px">To change your picks later, use the same name and email. Only the organiser sees your email.</p>
+        <p class="message" id="loadMessage" role="status"></p>
+      </div>
+      <div class="box"><h2>Your bracket</h2><div class="bracket" id="pickBracket"></div></div>
+      <div class="box" id="finish">
+        <div class="fields">
+          <label>Total points in the Super Bowl, both teams added together <input id="tiebreak" type="number" inputmode="numeric" min="0" max="200" step="1"></label>
+          <button class="btn main" id="submit">Submit my picks</button>
+        </div>
+        <p class="muted" id="progress" style="margin-top:8px"></p>
+        <p class="message" id="submitMessage" role="status"></p>
+      </div>
+    </form>
+  </section>
+  <section id="leaderboard" role="tabpanel" aria-labelledby="tab-leaderboard" hidden><div class="box"><h2>Leaderboard</h2><div id="board"></div></div></section>
+  <section id="admin" role="tabpanel" aria-labelledby="tab-admin" hidden>
+    <form class="box" id="signIn"><h2>Admin sign-in</h2>
+      <div class="fields"><label>Password <input id="password" type="password" autocomplete="current-password"></label><button class="btn main">Sign in</button></div>
+      <p class="message bad" id="signInMessage" role="alert"></p>
+    </form>
+    <div id="adminTools" hidden>
+      <div class="box"><h2>Picks open and close</h2>
+        <p class="muted" style="margin-bottom:10px">Times are in your computer's time zone. Set the closing time to the first kickoff once the NFL announces it.</p>
+        <div class="fields">
+          <label>Open <input id="opens" type="datetime-local"></label><label>Close <input id="locks" type="datetime-local"></label>
+          <button class="btn main" id="saveTimes">Save times</button><button class="btn" id="lock"></button>
+        </div>
+      </div>
+      <div class="box"><h2>Playoff teams</h2><div class="seeds" id="seeds"></div><button class="btn main" id="saveTeams" style="margin-top:12px">Save teams</button></div>
+      <div class="box"><h2>Results</h2><p class="muted" style="margin-bottom:12px">Choose each winner as games finish, then save.</p>
+        <div class="bracket" id="resultBracket"></div>
+        <div class="fields" style="margin-top:16px"><label>Total points in the Super Bowl <input id="resultTiebreak" type="number" min="0" max="200"></label>
+        <button class="btn main" id="saveResults">Save results</button></div>
+      </div>
+      <div class="box"><h2>Entries</h2><div id="adminEntries"></div></div>
+      <p class="message good" id="adminMessage" role="status"></p>
+    </div>
+  </section>
+</main>
+<dialog id="detail" aria-labelledby="detailTitle"><div class="top"><div><h2 id="detailTitle"></h2><p id="detailText"></p></div><button class="btn" id="closeDetail">Close</button></div><div class="bracket" id="detailBracket"></div></dialog>
+
+<script src="pool-api.js"></script>
+<script type="module">
+import { CONFERENCES, SEEDS, ROUNDS, GAMES, matchups, prune, bracketReady } from './nfl-bracket.js';
+
+const POOL = 'nfl-playoffs-2027';
+const TEAMS = {
+  A: ['Baltimore Ravens','Buffalo Bills','Cincinnati Bengals','Cleveland Browns','Denver Broncos','Houston Texans','Indianapolis Colts','Jacksonville Jaguars','Kansas City Chiefs','Las Vegas Raiders','Los Angeles Chargers','Miami Dolphins','New England Patriots','New York Jets','Pittsburgh Steelers','Tennessee Titans'],
+  N: ['Arizona Cardinals','Atlanta Falcons','Carolina Panthers','Chicago Bears','Dallas Cowboys','Detroit Lions','Green Bay Packers','Los Angeles Rams','Minnesota Vikings','New Orleans Saints','New York Giants','Philadelphia Eagles','San Francisco 49ers','Seattle Seahawks','Tampa Bay Buccaneers','Washington Commanders'],
+};
+const $ = id => document.getElementById(id);
+let pool = null;
+let picks = {};
+let results = {};
+
+// Text always goes in through textContent, so names can never run as code.
+function el(tag, props = {}, ...children) {
+  const node = Object.assign(document.createElement(tag), props);
+  node.append(...children);
+  return node;
+}
+function say(id, text, good) {
+  $(id).textContent = text;
+  $(id).className = 'message ' + (good ? 'good' : 'bad');
+}
+const wholeNumber = input => /^\d+$/.test(input.value.trim()) ? Number(input.value) : null;
+
+// True once a team has lost a game in the real results.
+function isOut(team, actual) {
+  const games = matchups(pool.bracket, actual);
+  return GAMES.some(g => actual[g] && actual[g] !== team && games[g].includes(team));
+}
+
+// Draws a bracket. onPick makes it editable; compare marks winners as right or wrong.
+function drawBracket(target, winners, { onPick, compare } = {}) {
+  const seedOf = team => Object.keys(pool.bracket).find(k => pool.bracket[k] === team)?.slice(1) ?? '';
+  const games = matchups(pool.bracket, winners);
+  const block = (key, conference, round, ids) => el('div', { className: `round ${key}` },
+    el('h3', {}, el('b', { textContent: conference }), `${round.label} · ${round.points} ${round.points === 1 ? 'point' : 'points'}`),
+    ...ids.map(id => el('div', { className: 'game' }, ...games[id].map((team, i) => {
+      // Before the teams are known, wild card games and byes still show their seeds.
+      const seed = seedOf(team) || (/\d\d$/.test(id) ? id[1 + i] : /D1$/.test(id) && i === 0 ? '1' : '');
+      const button = el('button', { type: 'button', className: 'team', disabled: !team || !onPick },
+        el('small', { textContent: seed }), team || (seed ? `${conference} seed ${seed}` : 'To be decided'));
+      if (!team) button.classList.add('unknown');
+      else {
+        button.setAttribute('aria-pressed', winners[id] === team);
+        if (compare && winners[id] === team) {
+          if (round.games.some(g => compare[g] === team)) button.classList.add('right');
+          else if (isOut(team, compare)) button.classList.add('wrong');
+        }
+        if (onPick) button.onclick = () => {
+          onPick(id, team);
+          target.querySelector(`[data-key="${id}${i}"]`)?.focus();
+        };
+      }
+      button.dataset.key = id + i;
+      return button;
+    }))));
+  const [wild, divisional, championship, final] = ROUNDS;
+  const of = (round, c) => round.games.filter(g => g[0] === c);
+  target.replaceChildren(
+    block('AW', 'AFC', wild, of(wild, 'A')), block('NW', 'NFC', wild, of(wild, 'N')),
+    block('AD', 'AFC', divisional, of(divisional, 'A')), block('ND', 'NFC', divisional, of(divisional, 'N')),
+    block('AC', 'AFC', championship, ['AC']), block('NC', 'NFC', championship, ['NC']),
+    block('SB', 'Super Bowl', { ...final, label: 'Champion' }, ['SB']));
+}
+
+const when = iso => new Date(iso).toLocaleString('en-US', { weekday: 'long', month: 'long', day: 'numeric', hour: 'numeric', minute: '2-digit', timeZoneName: 'short' });
+
+function drawPicks() {
+  const open = pool.status === 'open' && bracketReady(pool.bracket);
+  $('when').textContent = {
+    upcoming: `Picks open ${when(pool.opensAt)}`,
+    open: pool.locksAt ? `Picks close ${when(pool.locksAt)}` : 'Picks are open',
+    locked: 'Picks are closed',
+    finished: 'This pool is finished',
+  }[pool.status];
+  $('notice').hidden = open;
+  $('notice').textContent = pool.status === 'open' ? 'The playoff teams have not been entered yet. Check back soon.'
+    : pool.status === 'upcoming' ? 'The teams appear here once the regular season ends on January 10.'
+    : 'Picks are closed. See the leaderboard for scores.';
+  $('you').hidden = $('finish').hidden = !open;
+  drawBracket($('pickBracket'), picks, { onPick: open && ((game, team) => {
+    picks = prune(pool.bracket, { ...picks, [game]: team });
+    drawPicks();
+  }) });
+  const left = GAMES.filter(g => !picks[g]).length;
+  $('progress').textContent = left ? `${left} of 13 games still to pick.` : 'All 13 games picked.';
+}
+
+function drawBoard() {
+  const paid = pool.entries.filter(e => e.paid).length;
+  const started = GAMES.some(g => pool.results[g]);
+  const finished = Boolean(pool.results.SB);
+  const board = $('board');
+  if (!pool.entries.length) return board.replaceChildren(el('p', { className: 'muted', textContent: 'No entries yet.' }));
+  const line = (entry, points, standing) => {
+    const row = el('button', { className: 'row', type: 'button', onclick: () => showEntry(entry, points) },
+      el('div', { className: 'rank', textContent: standing ? standing.rank : '–' }),
+      el('div', { className: 'who' }, el('b', { textContent: entry.name }), el('span', { textContent: `Champion: ${entry.picks.SB}` })));
+    if (finished && standing?.prize) row.append(el('div', { className: 'prize', textContent: `$${standing.prize}` }));
+    if (started) row.append(el('div', { className: 'points', textContent: `${points} ${points === 1 ? 'pt' : 'pts'}` }));
+    return row;
+  };
+  const all = pool.entries.map((entry, i) => ({ entry, points: pool.points[i] }));
+  const ranked = started
+    ? pool.standings.map(s => { const f = all.find(a => a.entry.name === s.name); return line(f.entry, f.points, s); })
+    : all.filter(a => a.entry.paid).map(a => line(a.entry, 0));
+  const unpaid = all.filter(a => !a.entry.paid).map(a => line(a.entry, a.points));
+  board.replaceChildren(
+    el('p', { className: 'muted', textContent: `Prize pool: $${paid * 10} from ${paid} paid ${paid === 1 ? 'entry' : 'entries'}. Select a name to see their bracket.` }),
+    ...ranked,
+    ...(unpaid.length ? [el('h3', { className: 'unpaid', textContent: 'Not paid yet, so not in the running' }), ...unpaid] : []));
+}
+
+function showEntry(entry, points) {
+  $('detailTitle').textContent = entry.name;
+  $('detailText').textContent = `${points} ${points === 1 ? 'point' : 'points'} · Super Bowl total guess: ${entry.picks.tiebreak}`;
+  drawBracket($('detailBracket'), entry.picks, { compare: pool.results });
+  $('detail').showModal();
+}
+$('closeDetail').onclick = () => $('detail').close();
+
+async function load() {
+  pool = await poolApi(POOL, 'get');
+  picks = prune(pool.bracket, picks);
+  drawPicks();
+  drawBoard();
+}
+
+$('load').onclick = async () => {
+  const name = $('name').value.trim().toLowerCase();
+  if (!name) return say('loadMessage', 'Enter your name first.');
+  try { await load(); } catch { return say('loadMessage', 'Could not reach the server. Please try again.'); }
+  const entry = pool.entries.find(e => e.name.toLowerCase() === name);
+  if (!entry) return say('loadMessage', 'No picks found for that name. Check the spelling.');
+  picks = prune(pool.bracket, entry.picks);
+  $('tiebreak').value = entry.picks.tiebreak;
+  drawPicks();
+  say('loadMessage', 'Picks loaded. Enter the same email as before, make your changes, then submit.', true);
+};
+
+$('form').onsubmit = async event => {
+  event.preventDefault();
+  const name = $('name').value.trim(), email = $('email').value.trim(), tiebreak = wholeNumber($('tiebreak'));
+  if (!name) return say('submitMessage', 'Enter your name at the top of the page.');
+  if (!/^[^\s@]+@[^\s@]+$/.test(email)) return say('submitMessage', 'Enter a valid email address at the top of the page.');
+  if (GAMES.some(g => !picks[g])) return say('submitMessage', 'Pick a winner for every game first.');
+  if (tiebreak == null || tiebreak > 200) return say('submitMessage', 'Enter your guess for the total Super Bowl points, from 0 to 200.');
+  $('submit').disabled = true;
+  try {
+    const res = await poolApi(POOL, 'saveEntry', { entry: { name, email, picks: { ...picks, tiebreak } } });
+    if (!res.ok) return say('submitMessage', res.error);
+    say('submitMessage', res.updated ? 'Your picks are updated.' : 'Your picks are in. Good luck!', true);
+    await load().catch(() => {}); // the picks are saved even if this refresh fails
+  } catch {
+    say('submitMessage', 'Could not reach the server. Your picks are still here, so please try again.');
+  } finally { $('submit').disabled = false; }
+};
+
+// ── Admin ──
+function drawAdmin() {
+  const local = iso => { if (!iso) return ''; const d = new Date(iso); return new Date(d - d.getTimezoneOffset() * 60000).toISOString().slice(0, 16); };
+  $('opens').value = local(pool.opensAt);
+  $('locks').value = local(pool.locksAt);
+  $('lock').textContent = pool.status === 'locked' ? 'Reopen picks' : 'Close picks now';
+  $('lock').disabled = !['open', 'locked'].includes(pool.status);
+  $('seeds').replaceChildren(...Object.entries(CONFERENCES).map(([c, name]) => el('div', {}, el('h3', { textContent: name }),
+    ...SEEDS.map(seed => {
+      const current = pool.bracket[c + seed] || '';
+      return el('label', {}, String(seed), el('select', { id: 'team' + c + seed }, el('option', { value: '', textContent: 'Choose a team' }),
+        ...TEAMS[c].map(t => el('option', { value: t, textContent: t, selected: t === current }))));
+    }))));
+  results = { ...pool.results };
+  $('resultTiebreak').value = results.tiebreak ?? '';
+  drawResults();
+  $('adminEntries').replaceChildren(...(pool.entries.length ? pool.entries.map(entry => {
+    const box = el('input', { type: 'checkbox', checked: entry.paid, onchange: () => admin('setPaid', { name: entry.name, paid: box.checked }, 'Payment saved.') });
+    return el('div', { className: 'entry' }, el('div', {}, el('b', { textContent: entry.name }), ' ', el('span', { className: 'muted', textContent: entry.email })),
+      el('label', {}, box, 'Paid'),
+      el('button', { className: 'btn danger', textContent: 'Remove', onclick: () => confirm(`Remove ${entry.name}'s entry?`) && admin('deleteEntry', { name: entry.name }, 'Entry removed.') }));
+  }) : [el('p', { className: 'muted', textContent: 'No entries yet.' })]));
+}
+function drawResults() {
+  drawBracket($('resultBracket'), results, { onPick: (game, team) => {
+    const next = { ...results };
+    if (next[game] === team) delete next[game]; else next[game] = team; // select again to undo
+    results = prune(pool.bracket, next);
+    drawResults();
+  } });
+}
+async function admin(action, data, done) {
+  $('adminMessage').textContent = '';
+  try { await poolApi(POOL, action, data); } catch { return drawAdmin(); } // poolApi has shown the error
+  await load();
+  drawAdmin();
+  $('adminMessage').textContent = done;
+}
+$('saveTimes').onclick = () => {
+  if (!$('opens').value || !$('locks').value) return alert('Enter both times.');
+  admin('setTimes', { opensAt: new Date($('opens').value).toISOString(), locksAt: new Date($('locks').value).toISOString() }, 'Times saved.');
+};
+$('lock').onclick = () => admin('setLocked', { locked: pool.status !== 'locked' }, 'Saved.');
+$('saveTeams').onclick = () => {
+  const bracket = {};
+  for (const c of Object.keys(CONFERENCES)) for (const seed of SEEDS) bracket[c + seed] = $('team' + c + seed).value;
+  const changed = Object.keys(bracket).some(k => bracket[k] !== (pool.bracket[k] || ''));
+  if (changed && pool.entries.length && !confirm('People have already made picks. Changing teams can break their brackets. Save anyway?')) return;
+  admin('setBracket', { bracket }, 'Teams saved.');
+};
+$('saveResults').onclick = () => {
+  const tiebreak = wholeNumber($('resultTiebreak'));
+  const { tiebreak: _, ...winners } = results;
+  admin('setResults', { results: tiebreak == null ? winners : { ...winners, tiebreak } }, 'Results saved.');
+};
+$('signIn').onsubmit = async event => {
+  event.preventDefault();
+  const error = await adminSignIn($('password').value);
+  $('password').value = '';
+  $('signInMessage').textContent = error;
+  if (!error) { await load(); showAdmin(); }
+};
+function showAdmin() {
+  $('signIn').hidden = pool.admin;
+  $('adminTools').hidden = !pool.admin;
+  if (pool.admin) drawAdmin();
+}
+
+function show(tab) {
+  for (const id of ['picks', 'leaderboard', 'admin']) {
+    $(id).hidden = id !== tab;
+    $('tab-' + id).setAttribute('aria-selected', id === tab);
+  }
+}
+for (const id of ['picks', 'leaderboard', 'admin']) $('tab-' + id).onclick = async () => {
+  show(id);
+  if (id === 'leaderboard') await load().catch(console.error);
+};
+
+const wantsAdmin = new URLSearchParams(location.search).has('admin');
+$('tab-admin').hidden = !wantsAdmin;
+show(wantsAdmin ? 'admin' : 'picks');
+try {
+  await load();
+  if (wantsAdmin) showAdmin();
+  else if (['locked', 'finished'].includes(pool.status)) show('leaderboard');
+} catch (err) {
+  console.error(err);
+  $('when').textContent = 'The pool could not be loaded. Please refresh the page.';
+  $('form').hidden = true;
+}
+</script>
+</body>
+</html>

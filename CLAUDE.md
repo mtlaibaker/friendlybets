@@ -4,7 +4,7 @@ Pick'em pools among friends: a home page plus one HTML page per pool, a small AP
 
 ## Layout
 
-- `public/` — everything visitors can load. `index.html` is the home page (open, upcoming and past pools); each pool has its own page. `pool-api.js` is shared by the pool pages.
+- `public/` — everything visitors can load. `index.html` is the home page (open, upcoming and past pools); each pool has its own page. `pool-api.js` is shared by the pool pages. `nfl-bracket.js` holds the NFL bracket rules and is used by both the page and the server.
 - `api/` — Vercel Functions, one per file: `pool.js` (one pool: read, submit, admin actions), `pools.js` (home page summary), `admin.js` (sign-in)
 - `lib/` — server code shared by the functions and scripts
 - `db/` — `schema.sql` and `pools.js` (pools created on first deployment)
@@ -19,7 +19,7 @@ There is no framework and no bundler.
 - `npm test` — API tests, also in memory
 - `npm run db:backup` then `npm run db:import` — copy the 2026 Google Sheets into the database at `DATABASE_URL`
 
-The Vercel build runs `npm run build`, which creates missing tables and pools and never overwrites existing rows.
+The Vercel build runs `npm run build`, which creates missing tables and pools and never overwrites existing rows. If Preview deployments use the same `DATABASE_URL` as Production, they write to the live pools.
 
 ## Settings
 
@@ -31,9 +31,15 @@ See `.env.example`. `DATABASE_URL` and `ADMIN_PASSWORD` are required; the notifi
 - Email addresses are only sent to a signed-in admin.
 - An entry can only be changed with the email it was created with. Submissions never change paid status.
 - `backups/` holds participants' emails and must never be committed.
-- Scoring exists twice: `calcScore()` in each page and `lib/standings.js` for the home page. Change both together.
+- Golf and World Cup scoring exists twice: `calcScore()` in each page and `lib/standings.js` for the home page. Change both together.
 - Pool status comes from `opens_at`, `locks_at`, `ends_at` and `locked` (`poolStatus` in `lib/pools.js`). Finished pools never accept picks.
 - Escape everything typed by a participant with `esc()` before putting it in HTML.
+
+## NFL Scoring
+
+One bracket per person, picked before the first game. Correct winners earn 1, 2, 4 and 8 points by round (max 30). Points follow the team, not the matchup, because the NFL re-pairs teams after the wild card round. Tiebreaker: closest total of Super Bowl points, then the prize is split. 80% / 20% to paid entries only.
+
+Each season: enter the 14 teams and the opening and closing times on the page's Admin tab.
 
 ## Golf Scoring
 

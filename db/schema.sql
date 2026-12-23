@@ -3,7 +3,7 @@ CREATE TABLE IF NOT EXISTS pools (
   id          serial PRIMARY KEY,
   slug        text NOT NULL UNIQUE,
   name        text NOT NULL,
-  kind        text NOT NULL CHECK (kind IN ('golf', 'bracket')),
+  kind        text NOT NULL CHECK (kind IN ('golf', 'bracket', 'nfl')),
   page        text,                               -- NULL until the pool has a page
   event_dates text NOT NULL,
   opens_at    timestamptz,
@@ -12,9 +12,14 @@ CREATE TABLE IF NOT EXISTS pools (
   locked      boolean NOT NULL DEFAULT false,
   entry_fee   integer NOT NULL DEFAULT 10,
   rules       jsonb NOT NULL,                     -- how prizes are split, see lib/standings.js
-  config      jsonb NOT NULL DEFAULT '{}',        -- golf: {players}; bracket: {bracket}
+  config      jsonb NOT NULL DEFAULT '{}',        -- golf: {players}; bracket and nfl: {bracket}
   results     jsonb
 );
+
+-- Databases created before the NFL page existed
+ALTER TABLE pools DROP CONSTRAINT IF EXISTS pools_kind_check;
+ALTER TABLE pools ADD CONSTRAINT pools_kind_check CHECK (kind IN ('golf', 'bracket', 'nfl'));
+UPDATE pools SET kind = 'nfl', page = 'nfl-playoffs.html' WHERE slug = 'nfl-playoffs-2027' AND kind = 'bracket';
 
 CREATE TABLE IF NOT EXISTS entries (
   id           serial PRIMARY KEY,
